@@ -6,8 +6,7 @@ Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to li
 
 ## Start a notebook
 
-- **Existing project** — Choose **Tools → Document Vault: Initialize Vault**. The plugin adds a home page and examples for notes, journal entries, and attachments. It skips files that already exist.
-- **New project** — Choose **New Project → 文档库** in an IDE with plugin API 1.24 and project generator support.
+- **Empty or existing project** — Choose **Tools → Document Vault: Initialize Vault**. The plugin adds a home page and examples for notes, journal entries, and attachments. It skips files that already exist.
 - **Daily use** — Right-click a folder and choose **Document Vault → New Note**. Use **Find Note** to search by filename or path. **Open Home** returns to `首页.md`.
 
 ## Protect a file or folder

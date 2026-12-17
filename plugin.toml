@@ -1,14 +1,14 @@
 id = "treedeep.vault"
 name = "Document Vault"
 description = "Organize Markdown notes, journals, and attachments in OpenIDEA. Encrypt individual files or entire folders in any trusted project."
-version = "0.1.0"
+version = "0.1.1"
 authors = ["TreeDeep <shushen@treedeep.cn>"]
 homepage = "https://treedeep.cn"
 description-file = "docs/plugin-overview.md"
 change-notes-file = "CHANGELOG.md"
 categories = ["tools"]
 icon = "icon.svg"
-engines.openidea = "^1.24"
+engines.openidea = "^1.23"
 wasm = "dist/plugin.wasm"
 
 [capabilities]
@@ -115,6 +115,3 @@ title = "Document Vault · Decrypt"
 web = "web/password.html"
 width = 500
 height = 314
-
-[[contributes.projectGenerators]]
-path = "generators/vault.toml"

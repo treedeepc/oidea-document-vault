@@ -4,13 +4,13 @@
 
 **用 Markdown 整理项目笔记、日记和附件，用密码保护单个文件或整个目录。**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.0
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.1
 
 ## 安装与使用
 
-下载[文档库 0.1.0 签名包](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.0/treedeep.vault-0.1.0.oiplugin)，从 OpenIDEA 插件设置中选择从磁盘安装，核对发布者 ID `treedeep`。需要支持插件 API 1.24 和项目生成器扩展的 OpenIDEA。
+下载[文档库 0.1.1 签名包](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.1/treedeep.vault-0.1.1.oiplugin)，从 OpenIDEA 插件设置中选择从磁盘安装，核对发布者 ID `treedeep`。适用于 OpenIDEA 0.1.60（插件 API 1.23）。
 
-选择“新建项目 → 文档库”创建文档项目。已有项目可从“工具 → 文档库：初始化文档库”补充示例，已有的同名文件会保留。
+打开空项目或已有项目，从“工具 → 文档库：初始化文档库”补充示例，已有的同名文件会保留。
 
 首页是一个 Markdown 文件，笔记、日记和附件分别存放在普通目录中。右键目录可新建笔记。「查找笔记」按名称和路径筛选最多 5000 个未忽略的 .md 文件。
 
@@ -35,7 +35,7 @@
 
 ## 构建和验证
 
-需要 Rust、wasm32-wasip2 和 Python 3.11+。运行 `cargo test --release --lib`。将支持 API 1.24 的 openidea-plugin 加入 PATH 后，运行 `python package.py` 构建本地包。发布者可用 `python package.py --key <密钥路径>` 签名，密钥请保存在仓库外。Windows 上可用 python tests/archive.py 验证旧版恢复。装有 Debian WSL 时用 cargo test --release --test cross -- --ignored 验证双向替换。
+需要 Rust、wasm32-wasip2 和 Python 3.11+。运行 `cargo test --release --lib`。将支持 API 1.23 的 openidea-plugin 加入 PATH 后，运行 `python package.py` 构建本地包。发布者可用 `python package.py --key <密钥路径>` 签名，密钥请保存在仓库外。Windows 上可用 python tests/archive.py 验证旧版恢复。装有 Debian WSL 时用 cargo test --release --test cross -- --ignored 验证双向替换。
 
 ## 权限说明
 

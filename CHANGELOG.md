@@ -1,5 +1,10 @@
 # Release Notes
 
+## 0.1.1 · 2026-12-18
+
+- Supports OpenIDEA 0.1.60 with plugin API 1.23. Open an empty or existing project and choose **Tools → Document Vault: Initialize Vault**. This release omits the New Project template.
+- Keeps file and folder encryption, password hints, and the automatic password dialog when opening an `.oivault` file. The archive format is unchanged.
+
 ## 0.1.0 · 2026-12-18
 
 - Create a Markdown vault from New Project or initialize an existing project. Link documents from a home page, keep journal entries and attachments, and find notes by name or path.

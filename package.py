@@ -1,4 +1,4 @@
-"""Build one API 1.24 package. Signing is delegated to the OpenIDEA CLI."""
+"""Build one API 1.23 package. Signing is delegated to the OpenIDEA CLI."""
 import argparse
 import hashlib
 import json
@@ -24,8 +24,10 @@ def main():
     args = parser.parse_args()
     config = tomllib.loads((ROOT / "plugin.toml").read_text("utf-8"))
     version = config["version"]
-    if config["engines"]["openidea"] != "^1.24":
-        raise ValueError("Expected plugin API 1.24")
+    if config["engines"]["openidea"] != "^1.23":
+        raise ValueError("Expected plugin API 1.23")
+    if "projectGenerators" in config["contributes"]:
+        raise ValueError("Project generators require a newer host")
     if tomllib.loads((ROOT / "Cargo.toml").read_text("utf-8"))["package"]["version"] != version:
         raise ValueError("Plugin and Cargo versions differ")
     docs = [config["description-file"], config["change-notes-file"]]
@@ -64,7 +66,7 @@ def main():
         run(args.cli, "pack", ".", *sign, "--out", str(package))
         run(args.cli, "check", str(package))
         required = docs + ["plugin.toml", "dist/plugin.wasm", "web/locked.html", "web/password.html",
-                           "locales/zh-CN.json", "generators/vault.toml", "icon.svg", "NOTICE.md"]
+                           "locales/zh-CN.json", "icon.svg", "NOTICE.md"]
         with zipfile.ZipFile(package) as archive:
             if archive.testzip() or any(archive.read(path) != (ROOT / path).read_bytes() for path in required):
                 raise ValueError("Package integrity check failed")
