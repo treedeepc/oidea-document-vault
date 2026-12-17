@@ -1,0 +1,120 @@
+id = "treedeep.vault"
+name = "Document Vault"
+description = "Organize Markdown notes, journals, and attachments in OpenIDEA. Encrypt individual files or entire folders in any trusted project."
+version = "0.1.0"
+authors = ["TreeDeep <shushen@treedeep.cn>"]
+homepage = "https://treedeep.cn"
+description-file = "docs/plugin-overview.md"
+change-notes-file = "CHANGELOG.md"
+categories = ["tools"]
+icon = "icon.svg"
+engines.openidea = "^1.24"
+wasm = "dist/plugin.wasm"
+
+[capabilities]
+required = ["project.read", "project.write", "editor.read"]
+optional = ["process:powershell.exe", "process:python3"]
+
+[capabilities.reasons]
+"process:python3" = "Read and write files on macOS and Linux. The plugin handles the password."
+"project.write" = "Create the vault and Markdown notes in the current project."
+"process:powershell.exe" = "Read and write files on Windows and recover legacy archives."
+
+[[contributes.commands]]
+id = "init"
+title = "Document Vault: Initialize Vault"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "tools"
+command = "init"
+
+[[contributes.commands]]
+id = "home"
+title = "Document Vault: Open Home"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "tools"
+command = "home"
+
+[[contributes.commands]]
+id = "new-note"
+title = "Document Vault: New Note"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "tools"
+command = "new-note"
+
+[[contributes.menus]]
+menu = "projectView.context"
+submenu = "Document Vault"
+command = "new-note"
+when = "resourceSelectionCount == 1 && resourceIsDir"
+
+[[contributes.commands]]
+id = "find"
+title = "Document Vault: Find Note"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "tools"
+command = "find"
+
+[[contributes.commands]]
+id = "protect"
+title = "Document Vault: Encrypt"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "projectView.context"
+submenu = "Document Vault"
+command = "protect"
+when = "resourceSelectionCount == 1 && resourceExtname != .oivault"
+
+[[contributes.commands]]
+id = "restore"
+title = "Document Vault: Decrypt"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "projectView.context"
+submenu = "Document Vault"
+command = "restore"
+when = "resourceSelectionCount == 1 && !resourceIsDir && resourceExtname == .oivault"
+
+[[contributes.commands]]
+id = "legacy"
+title = "Document Vault: Recover Legacy Windows Archive"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "tools"
+command = "legacy"
+
+[[contributes.customEditors]]
+id = "vault-archive"
+title = "Encrypted file"
+patterns = ["*.oivault"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/locked.html"
+
+[[contributes.dialogs]]
+id = "vault-encrypt"
+title = "Document Vault · Encrypt"
+web = "web/password.html"
+width = 500
+height = 420
+
+[[contributes.dialogs]]
+id = "vault-decrypt"
+title = "Document Vault · Decrypt"
+web = "web/password.html"
+width = 500
+height = 314
+
+[[contributes.projectGenerators]]
+path = "generators/vault.toml"

@@ -1,0 +1,44 @@
+# Document Vault for OpenIDEA
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [Overview](docs/plugin-overview.md) · [Release notes](CHANGELOG.md)
+
+**Organize Markdown notes, journal entries, and attachments alongside your project. Protect a file or an entire folder with a password.**
+
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.0
+
+## Install
+
+Download the signed [Document Vault 0.1.0 package](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.0/treedeep.vault-0.1.0.oiplugin). Install it from disk in OpenIDEA's plugin settings and check the publisher ID `treedeep`. Requires plugin API 1.24 and the project generator extension.
+
+Choose **New Project → 文档库** to start a vault. For an existing project, choose **Tools → Document Vault: Initialize Vault**. Existing files are skipped.
+
+## Write and find notes
+
+Open Home takes you to `首页.md`. New Note creates a Markdown file in the selected folder or in `笔记` by default. Find Note lists up to 5,000 non-ignored `.md` files with their paths. The starter files, password dialog, and some runtime messages are currently in Chinese.
+
+## Encrypt and decrypt
+
+In a trusted project, save and close the files and pause other writers. Right-click a file or subfolder in the project tree and choose **Document Vault: Encrypt**. You can do this without initializing a vault. Enter and confirm a password of at least six characters. An optional hint may contain up to 40 characters. Anyone with the archive can read the hint. It must not contain the entire password.
+
+Encryption replaces the selected item with a single `.oivault` file. Open the encrypted file to bring up the password dialog automatically. Cancel to keep it encrypted, or use the Decrypt button on the locked tab to try again. Successful decryption restores the original contents and removes the encrypted file. The restored name comes from removing the final `.oivault` suffix. An existing destination blocks the operation. The current window is checked for unsaved changes.
+
+For archives created by early Windows account builds, use **Tools → Document Vault: Recover Legacy Windows Archive** on the original computer under the original Windows account. This command keeps the archive and writes to a new `.restored` directory.
+
+## Limits and recovery
+
+- Keep a separate backup. Passwords cannot be reset. A folder operation takes multiple steps, so interruption can leave temporary files or both versions. Check the results before retrying.
+- File names, Git history, editor caches, and earlier backups can still reveal information. Removal does not securely erase data.
+- Each selection may contain up to 32 MiB of file contents and 4,096 entries. The archive including paths may occupy up to 36 MiB. Project roots, symbolic links, reparse points, and incompatible names are excluded. Contents and folder structure are preserved. Permissions, executable bits, ACLs, timestamps, extended attributes, and resource forks are not preserved.
+- File operations require Windows PowerShell or Python 3 on macOS and Linux. For remote projects the plugin runs on the project host. Only use trusted hosts.
+
+## File format
+
+Argon2id v1.3 derives the AES-256-GCM key from the UTF-8 password with 64 MiB of memory, three iterations, and four lanes. The password is not written to settings or passed to the file helper.
+
+The 36-byte OIVAULT2 header contains an eight-byte identifier, a 16-byte random salt, an eight-byte random nonce prefix, and a four-byte little-endian plaintext length. Files with hints use OIVAULT3, which adds a two-byte little-endian length and the UTF-8 hint. Each 256 KiB chunk authenticates the full header. The nonce combines the prefix and a four-byte big-endian chunk index starting at zero. The 16-byte tags follow the ciphertext in chunk order.
+
+Records list parents first. Each contains a little-endian 32-bit path length and file size, a UTF-8 relative path, and the file contents. The size marker for directories is `0xffffffff`.
+
+## Build and test
+
+Install Rust with the `wasm32-wasip2` target and Python 3.11 or later. Run `cargo test --release --lib`. With the OpenIDEA 1.24 CLI on PATH, run `python package.py` to build a local package. Publishers can sign it with `python package.py --key <path-to-publisher-key>`. Keep the key outside this repository. On Windows, run `python tests/archive.py` for legacy recovery. With Debian WSL installed, run `cargo test --release --test cross -- --ignored` to test both directions.

@@ -1,0 +1,23 @@
+# Document Vault
+
+**Keep project notes beside your work and protect a private file or folder with a password.**
+
+Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to link design notes, keep a daily journal, and store screenshots alongside your notes. You can also encrypt a file or folder in any trusted project without creating a vault.
+
+## Start a notebook
+
+- **Existing project** — Choose **Tools → Document Vault: Initialize Vault**. The plugin adds a home page and examples for notes, journal entries, and attachments. It skips files that already exist.
+- **New project** — Choose **New Project → 文档库** in an IDE with plugin API 1.24 and project generator support.
+- **Daily use** — Right-click a folder and choose **Document Vault → New Note**. Use **Find Note** to search by filename or path. **Open Home** returns to `首页.md`.
+
+## Protect a file or folder
+
+Save and close the files first. Right-click a file or subfolder in the project tree and choose **Document Vault: Encrypt**. Enter and confirm a password of at least six characters. A hint is optional. **Anyone with the file can read the hint.** Keep private details out of it.
+
+Encrypting `docs/drafts` replaces that folder with `docs/drafts.oivault`. Open the encrypted file to display the password dialog, or right-click it and choose **Document Vault: Decrypt**. Cancel to leave it encrypted. If a hint exists, it appears below the password field. After successful decryption, the folder replaces the encrypted file. An existing destination blocks the operation.
+
+## Before you start
+
+- Back up important files. A forgotten password cannot be reset. Encryption does not remove earlier copies from Git, editor history, or backups.
+- Select up to 32 MiB of content and 4,096 entries per operation. The project root and symbolic links are excluded. The plugin preserves file contents and folder structure. Permissions and timestamps are not preserved.
+- File operations use Windows PowerShell on Windows and Python 3 on macOS and Linux. For a WSL project, grant access to Python 3 in the Linux environment.

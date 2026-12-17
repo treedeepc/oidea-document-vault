@@ -1,0 +1,10 @@
+/target/
+/dist/
+*.oiplugin
+*.key
+*.pem
+*.oivault
+__pycache__/
+.env
+.DS_Store
+.openidea/

@@ -1,0 +1,65 @@
+const fs=require('fs'),assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+async function test(){
+ const b=await chromium.launch({channel:'msedge',headless:true})
+ try{
+ const page=await b.newPage();await page.goto('data:text/html,fixture')
+ page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,140))})
+ for(const [w,h,restore,old] of [[452,354,false,true],[500,382,false],[500,276,true],[500,312,false],[500,240,true],[452,354,false],[320,162,false],[320,240,true],[320,162,true],[320,260,false],[420,280,false]]){
+ const file=old?process.argv[2]:'web/password.html'
+ if(!file)continue
+ const pageHtml=fs.readFileSync(file,'utf8')
+ const mock='<script>window.openidea={onMessage:fn=>window.receive=fn,postMessage:msg=>parent.postMessage(msg,"*"),dialog:{close:()=>parent.postMessage("closed","*")}};</script>'
+ await page.setContent('<iframe sandbox="allow-scripts" style="border:0" width="'+w+'" height="'+h+'"></iframe>')
+ const hint=restore&&h!==240?'我的第一辆车 <b>文字</b>':''
+ await page.evaluate(({pageHtml,mock,restore,hint})=>{
+ window.received=[]
+ const iframe=document.querySelector('iframe')
+ window.onmessage=e=>{
+  if(e.data==='ready')iframe.contentWindow.postMessage(JSON.stringify({path:'/home/user/'+('子目录/').repeat(45)+'mod.rs',token:'test',restore,hint}),'*')
+  else window.received.push(e.data)
+ }
+ iframe.srcdoc=pageHtml.replace('<script>',mock+'<script>window.onmessage=e=>receive(e.data);')
+ },{pageHtml,mock,restore,hint})
+ const f=page.frames()[1]
+ await f.waitForSelector('#go:enabled',{timeout:3000})
+ const pwd=f.locator('#pwd'),again=f.locator('#repeat'),go=f.locator('#go')
+ if(old){
+  await pwd.fill('123456789012'); await again.fill('123456789012'); await go.click()
+  console.log('old submissions:',await page.evaluate(()=>received.length))
+  continue
+ }
+ assert.equal(await f.locator('#hintRow').isVisible(),!restore)
+ assert.equal(await f.locator('#hintText').isVisible(),!!hint)
+ if(hint)assert.equal(await f.locator('#hintText').textContent(),'密码提示：'+hint)
+ await pwd.fill('12345');await go.click()
+ assert.match(await f.locator('#msg').innerText(),/6/)
+ await pwd.fill('123456')
+ if(!restore){
+  await again.fill('123457');await go.click()
+  assert.match(await f.locator('#msg').innerText(),/不一致/)
+  await again.fill('123456')
+  for(const v of ['123456','前123456后','１２３ ４５６']){
+   await f.locator('#hint').fill(v); await go.click()
+   assert.match(await f.locator('#msg').innerText(),/完整密码/)
+   assert.equal(await page.evaluate(()=>received.length),0)
+  }
+  await f.locator('#hint').fill('第一所学校')
+ }
+ await go.click()
+ await page.waitForFunction(()=>received.length===1,null,{timeout:2000})
+ assert.equal(await page.evaluate(()=>received[0]),'test\n123456\n'+(restore?'':'第一所学校'))
+ await f.evaluate(()=>receive(JSON.stringify({error:'操作失败，请检查文件。'.repeat(20)})))
+ const shape=await f.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth,document.documentElement.scrollHeight,Math.round(document.getElementById('go').getBoundingClientRect().bottom)])
+ console.log(restore?'restore':'encrypt',shape)
+ if(w===500&&h!==312&&h>255)await page.locator('iframe').screenshot({path:'target/'+(restore?'restore':'protect')+'.png'})
+ assert.ok(shape[2]<=w&&shape[3]<=h&&shape[4]<=h)
+ await pwd.fill('中文1234');if(!restore)await again.fill('中文1234')
+ await pwd.press('Enter')
+ await page.waitForFunction(()=>received.length===2,null,{timeout:2000})
+ await f.evaluate(()=>receive('done'))
+ await page.waitForFunction(()=>received[2]==='closed',null,{timeout:2000})
+ }
+ }finally{await b.close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

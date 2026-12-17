@@ -1,0 +1,17 @@
+{
+  "Document Vault": "文档库",
+  "Encrypted file": "加密文件",
+  "Organize Markdown notes, journals, and attachments in OpenIDEA. Encrypt individual files or entire folders in any trusted project.": "在 OpenIDEA 中整理 Markdown 笔记、日记和附件，支持在任意受信任项目中加密单个文件或整个目录。",
+  "Document Vault: Initialize Vault": "文档库：初始化文档库",
+  "Document Vault: Open Home": "文档库：打开首页",
+  "Document Vault: New Note": "文档库：新建笔记",
+  "Document Vault: Find Note": "文档库：查找笔记",
+  "Document Vault: Encrypt": "文档库：加密",
+  "Document Vault: Decrypt": "文档库：解密",
+  "Document Vault: Recover Legacy Windows Archive": "文档库：恢复旧版 Windows 账户副本",
+  "Document Vault · Encrypt": "文档库 · 加密",
+  "Document Vault · Decrypt": "文档库 · 解密",
+  "Read and write files on macOS and Linux. The plugin handles the password.": "macOS 和 Linux 本地读写文件与目录。密码仅由插件处理。",
+  "Create the vault and Markdown notes in the current project.": "在当前项目创建文档库和 Markdown 笔记。",
+  "Read and write files on Windows and recover legacy archives.": "Windows 本地读写文件与恢复旧版副本。"
+}

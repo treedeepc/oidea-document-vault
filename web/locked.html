@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100vh;color:var(--openidea-fg);font:14px/1.6 system-ui}
+main{max-width:32rem;text-align:center;padding:24px}
+svg{color:var(--openidea-link,#397bd9)}
+h1{font-size:17px;overflow-wrap:anywhere;margin:12px 0 4px}
+p{margin:0 0 20px;color:var(--openidea-fg-muted)}
+button{font:inherit;background:#2563bd;color:white;border:0;border-radius:6px;padding:6px 20px;cursor:pointer}
+</style>
+<main>
+<svg width="38" height="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<rect x="5" y="13" width="22" height="16" rx="4"/><path d="M10 13V9a6 6 0 0 1 12 0v4M16 19v4"/>
+</svg>
+<h1>加密文件</h1>
+<p>输入密码后可恢复原文件或目录。取消解密会保留密文。</p>
+<button type="button">解密</button>
+</main>
+<script>
+const unlock=()=>openidea.postMessage('unlock')
+openidea.document.get().then(doc=>{document.querySelector('h1').textContent=doc.name}).catch(()=>{})
+const observer=new IntersectionObserver(entries=>{
+ if(entries.some(entry=>entry.isIntersecting)){
+  observer.disconnect()
+  unlock()
+ }
+})
+observer.observe(document.body)
+document.querySelector('button').onclick=()=>{observer.disconnect();unlock()}
+</script>
+</html>
