@@ -36,3 +36,13 @@
 ## 构建和验证
 
 需要 Rust、wasm32-wasip2 和 Python 3.11+。运行 `cargo test --release --lib`。将支持 API 1.24 的 openidea-plugin 加入 PATH 后，运行 `python package.py` 构建本地包。发布者可用 `python package.py --key <密钥路径>` 签名，密钥请保存在仓库外。Windows 上可用 python tests/archive.py 验证旧版恢复。装有 Debian WSL 时用 cargo test --release --test cross -- --ignored 验证双向替换。
+
+## 权限说明
+
+- `project.read` 和 `project.write` 用于查找笔记、初始化文档库和创建 Markdown 文件。
+- `editor.read` 用于识别打开的密文，并辅助检查未保存的更改。
+- Windows 可选授权 `process:powershell.exe`，macOS 和 Linux 可选授权 `process:python3`。加解密时，插件通过这些脚本读取二进制数据、替换文件和目录。PowerShell 还用于恢复旧版 Windows 密文。请仅在受信任的主机上授予这些权限。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 TreeDeep。另见[第三方声明](NOTICE.md)。

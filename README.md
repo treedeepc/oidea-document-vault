@@ -42,3 +42,13 @@ Records list parents first. Each contains a little-endian 32-bit path length and
 ## Build and test
 
 Install Rust with the `wasm32-wasip2` target and Python 3.11 or later. Run `cargo test --release --lib`. With the OpenIDEA 1.24 CLI on PATH, run `python package.py` to build a local package. Publishers can sign it with `python package.py --key <path-to-publisher-key>`. Keep the key outside this repository. On Windows, run `python tests/archive.py` for legacy recovery. With Debian WSL installed, run `cargo test --release --test cross -- --ignored` to test both directions.
+
+## Permissions
+
+- `project.read` and `project.write` let the plugin find notes, initialize the vault, and create Markdown files.
+- `editor.read` identifies the archive opened in the editor and helps check for unsaved changes.
+- Optional `process:powershell.exe` on Windows or `process:python3` on macOS and Linux runs file helpers to read binary data and replace files and folders during encryption and decryption. PowerShell also recovers legacy Windows archives. Grant these permissions only on trusted hosts.
+
+## License
+
+[MIT](LICENSE) © 2026 TreeDeep. See [third-party notices](NOTICE.md).
