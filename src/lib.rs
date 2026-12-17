@@ -34,6 +34,20 @@ fn run(id: &str, ctx: &Invocation) -> Result<(), Error> {
     let root = root.trim_end_matches('/');
     let home = format!("{root}/首页.md");
     match id {
+        "vault-tools" => {
+            let items = [
+                PickItem::new("init", "初始化文档库"),
+                PickItem::new("home", "打开首页"),
+                PickItem::new("new-note", "新建笔记"),
+                PickItem::new("find", "查找笔记"),
+                PickItem::new("legacy", "恢复旧版 Windows 账户副本"),
+            ];
+            match host::pick("文档库", &items)?.as_deref() {
+                Some(id @ ("init" | "home" | "new-note" | "find" | "legacy")) => run(id, ctx),
+                None => Ok(()),
+                _ => Err(Error::Invalid("无效的选择".into())),
+            }
+        }
         "init" => {
             if !host::confirm(
                 "初始化文档库",
@@ -209,6 +223,18 @@ mod tests {
         let h = setup();
         assert!(Main::default().prompt("protect", &h.invocation()).is_err());
         assert!(h.process_runs().is_empty());
+    }
+    #[test]
+    fn tools_picker_initializes_or_cancels() {
+        let h = setup();
+        let project = h.invocation().project().unwrap();
+        h.answer_next_prompt(None);
+        run("vault-tools", &h.invocation()).unwrap();
+        assert!(!project.exists("C:/project/首页.md").unwrap());
+        h.answer_next_prompt(Some(&["init"]));
+        h.answer_next_prompt(Some(&["yes"]));
+        run("vault-tools", &h.invocation()).unwrap();
+        assert!(project.exists("C:/project/首页.md").unwrap());
     }
     #[test]
     fn initialize_twice() {

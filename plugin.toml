@@ -1,7 +1,7 @@
 id = "treedeep.vault"
 name = "Document Vault"
 description = "Organize Markdown notes, journals, and attachments in OpenIDEA. Encrypt individual files or entire folders in any trusted project."
-version = "0.1.1"
+version = "0.1.2"
 authors = ["TreeDeep <shushen@treedeep.cn>"]
 homepage = "https://treedeep.cn"
 description-file = "docs/plugin-overview.md"
@@ -21,31 +21,34 @@ optional = ["process:powershell.exe", "process:python3"]
 "process:powershell.exe" = "Read and write files on Windows and recover legacy archives."
 
 [[contributes.commands]]
+id = "vault-tools"
+title = "Document Vault…"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "tools"
+command = "vault-tools"
+
+[[contributes.commands]]
 id = "init"
 title = "Document Vault: Initialize Vault"
 category = "Document Vault"
 
 [[contributes.menus]]
-menu = "tools"
+menu = "projectView.context"
+submenu = "Document Vault"
 command = "init"
+when = "resourceSelectionCount == 1 && resourceIsDir"
 
 [[contributes.commands]]
 id = "home"
 title = "Document Vault: Open Home"
 category = "Document Vault"
 
-[[contributes.menus]]
-menu = "tools"
-command = "home"
-
 [[contributes.commands]]
 id = "new-note"
 title = "Document Vault: New Note"
 category = "Document Vault"
-
-[[contributes.menus]]
-menu = "tools"
-command = "new-note"
 
 [[contributes.menus]]
 menu = "projectView.context"
@@ -57,10 +60,6 @@ when = "resourceSelectionCount == 1 && resourceIsDir"
 id = "find"
 title = "Document Vault: Find Note"
 category = "Document Vault"
-
-[[contributes.menus]]
-menu = "tools"
-command = "find"
 
 [[contributes.commands]]
 id = "protect"
@@ -88,10 +87,6 @@ when = "resourceSelectionCount == 1 && !resourceIsDir && resourceExtname == .oiv
 id = "legacy"
 title = "Document Vault: Recover Legacy Windows Archive"
 category = "Document Vault"
-
-[[contributes.menus]]
-menu = "tools"
-command = "legacy"
 
 [[contributes.customEditors]]
 id = "vault-archive"

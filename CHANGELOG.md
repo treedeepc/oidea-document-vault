@@ -1,5 +1,10 @@
 # Release Notes
 
+## 0.1.2 · 2026-12-18
+
+- Tools now has one Document Vault… entry that opens a picker for the five vault actions.
+- Right-click a folder in the project tree and choose Document Vault → Document Vault: Initialize Vault. This initializes the project root and skips existing files.
+
 ## 0.1.1 · 2026-12-18
 
 - Supports OpenIDEA 0.1.60 with plugin API 1.23. Open an empty or existing project and choose **Tools → Document Vault: Initialize Vault**. This release omits the New Project template.

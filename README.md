@@ -4,13 +4,13 @@
 
 **Organize Markdown notes, journal entries, and attachments alongside your project. Protect a file or an entire folder with a password.**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.1
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.2
 
 ## Install
 
-Download the signed [Document Vault 0.1.1 package](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.1/treedeep.vault-0.1.1.oiplugin). Install it from disk in OpenIDEA's plugin settings and check the publisher ID `treedeep`. Requires plugin API 1.23 (OpenIDEA 0.1.60).
+Download the signed [Document Vault 0.1.2 package](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.2/treedeep.vault-0.1.2.oiplugin). Install it from disk in OpenIDEA's plugin settings and check the publisher ID `treedeep`. Requires plugin API 1.23 (OpenIDEA 0.1.60).
 
-Open an empty or existing project and choose **Tools → Document Vault: Initialize Vault**. Existing files are skipped.
+Open an empty or existing project and choose **Tools → Document Vault… → Initialize Vault**. You can also right-click the project root and choose **Document Vault → Document Vault: Initialize Vault**. Existing files are skipped.
 
 ## Write and find notes
 
@@ -22,7 +22,7 @@ In a trusted project, save and close the files and pause other writers. Right-cl
 
 Encryption replaces the selected item with a single `.oivault` file. Open the encrypted file to bring up the password dialog automatically. Cancel to keep it encrypted, or use the Decrypt button on the locked tab to try again. Successful decryption restores the original contents and removes the encrypted file. The restored name comes from removing the final `.oivault` suffix. An existing destination blocks the operation. The current window is checked for unsaved changes.
 
-For archives created by early Windows account builds, use **Tools → Document Vault: Recover Legacy Windows Archive** on the original computer under the original Windows account. This command keeps the archive and writes to a new `.restored` directory.
+For archives created by early Windows account builds, use **Tools → Document Vault… → Recover Legacy Windows Archive** on the original computer under the original Windows account. This command keeps the archive and writes to a new `.restored` directory.
 
 ## Limits and recovery
 
