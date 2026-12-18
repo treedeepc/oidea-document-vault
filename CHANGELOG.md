@@ -1,5 +1,10 @@
 # Release Notes
 
+## 0.1.8 · 2026-12-18
+
+- Edit encrypted Markdown notes in memory and save ciphertext directly. New Note encrypts by default in initialized vaults. Added an option to hide the .oivault suffix.
+- OpenIDEA 0.1.61 shows the full suffix in Project. Click 载入笔记 after unlocking. Automatic loading, session cleanup and shorter Project labels require a host with documentSessions support.
+
 ## 0.1.7 · 2026-12-18
 
 - The encryption shortcut now lets you choose a folder or file when the IDE supplies no selection. It no longer defaults to the last open file.

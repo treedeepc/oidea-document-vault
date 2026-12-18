@@ -1,19 +1,3 @@
-function Get-Digest($bytes) {
-    [Convert]::ToBase64String([Security.Cryptography.SHA256]::Create().ComputeHash($bytes))
-}
-$items=[Collections.ArrayList]::new()
-function Get-Source {
-    if ($mode -in 'pack','save') {
-        $script:total=0
-        $script:count=0
-        $buf=[IO.MemoryStream]::new()
-        $w=[IO.BinaryWriter]::new($buf)
-        Pack-Item $src ([IO.Path]::GetFileName($src))
-        return ,$buf.ToArray()
-    }
-    if ([IO.FileInfo]::new($src).Length -gt 37MB) {throw 'Archive too large'}
-    return ,([IO.File]::ReadAllBytes($src))
-}
 if ($mode -eq 'peek') {
     $file=[IO.File]::OpenRead($src)
     try {
@@ -26,11 +10,30 @@ if ($mode -in 'pack','read') {
     [Console]::Write([Convert]::ToBase64String((Get-Source)))
     exit 0
 }
-if ($mode -notin 'save','extract') {throw 'Bad operation'}
+if ($mode -notin 'save','extract','create-note','update-note') {throw 'Bad operation'}
 $before=[Console]::ReadLine()
 $after=[Console]::ReadLine()
 $raw=[Convert]::FromBase64String([Console]::In.ReadToEnd())
 if ((Get-Digest $raw) -cne $after) {throw 'Incomplete input'}
+if ($mode -in 'create-note','update-note') {
+    if (!$src.EndsWith('.md.oivault') -or [Text.Encoding]::ASCII.GetString($raw,0,8) -notin 'OIVAULT2','OIVAULT3') {throw 'Invalid encrypted note'}
+    $created=[Collections.ArrayList]::new()
+    $tmp=[IO.Path]::Combine([IO.Path]::GetDirectoryName($src),[IO.Path]::GetRandomFileName())
+    try {
+        Write-New $tmp $raw
+        if ($mode -eq 'create-note') {
+            if (Test-Path -LiteralPath ([IO.Path]::ChangeExtension($src,$null))) {throw 'Note exists'}
+            [IO.File]::Move($tmp,$src)
+        } else {
+            Check-Item $src
+            if (@(Get-Item -LiteralPath $src -Stream *).Count -gt 1 -or (Get-Digest (Get-Source)) -cne $before) {throw 'Note changed'}
+            [IO.File]::Replace($tmp,$src,[System.Management.Automation.Language.NullString]::Value)
+        }
+    } finally {
+        if ($created.Count -and [IO.File]::Exists($tmp)) {[IO.File]::Delete($tmp)}
+    }
+    exit 0
+}
 $save=$mode -eq 'save'
 $dest=if ($save) {$src+'.oivault'} else {[IO.Path]::ChangeExtension($src,$null)}
 if (Test-Path -LiteralPath $dest) {throw 'Destination exists'}

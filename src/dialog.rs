@@ -6,6 +6,7 @@ const SETTINGS: &str = "vault-password";
 const ENCRYPT: &str = "vault-encrypt";
 const DECRYPT: &str = "vault-decrypt";
 pub(super) struct Pending {
+    note: Option<notes::Mode>,
     view: &'static str,
     saved: credential::Credential,
     root: String,
@@ -93,7 +94,12 @@ impl Main {
         self.prompt_path(id, ctx, path)
     }
 
-    fn prompt_path(&mut self, id: &str, ctx: &Invocation, path: String) -> Result<(), Error> {
+    pub(super) fn prompt_path(
+        &mut self,
+        id: &str,
+        ctx: &Invocation,
+        path: String,
+    ) -> Result<(), Error> {
         if self.pending.is_some() {
             return Err(Error::Invalid("请先关闭已打开的密码窗口".into()));
         }
@@ -102,8 +108,13 @@ impl Main {
             .ok_or("请先打开项目")?
             .root()?
             .replace('\\', "/");
+        let note = match id {
+            "edit-note" => Some(notes::Mode::Edit),
+            "create-note" => Some(notes::Mode::Create),
+            _ => None,
+        };
         if id != "manage-password"
-            && ((id == "restore") != path.ends_with(".oivault")
+            && ((id == "restore" || note.is_some()) != path.ends_with(".oivault")
                 || path.ends_with("/.oivault")
                 || path.split('/').any(|part| matches!(part, "." | ".."))
                 || root.starts_with("//")
@@ -120,15 +131,16 @@ impl Main {
         getrandom::fill(&mut nonce).map_err(|_| Error::Failed("无法生成随机数".into()))?;
         let view = match id {
             "manage-password" => SETTINGS,
-            "restore" => DECRYPT,
+            "restore" | "edit-note" => DECRYPT,
             _ => ENCRYPT,
         };
         let job = Pending {
+            note,
             view,
             saved: Default::default(),
             root,
             path,
-            restore: id == "restore",
+            restore: view == DECRYPT,
             token: STANDARD.encode(nonce),
             hint: String::new(),
         };
@@ -153,7 +165,15 @@ impl Views for Main {
                     .ok_or("无法获取加密文件路径")?
                     .path()
                     .replace('\\', "/");
-                if let Err(e) = self.prompt_path("restore", ctx, path) {
+                if let Err(e) = self.prompt_path(
+                    if path.ends_with(".md.oivault") {
+                        "edit-note"
+                    } else {
+                        "restore"
+                    },
+                    ctx,
+                    path,
+                ) {
                     host::notify(NotificationLevel::Error, "文档库", &e.to_string());
                 }
             }
@@ -212,7 +232,7 @@ impl Views for Main {
             }
             return host::post_view_message(
                 view,
-                &serde_json::json!({"session":job.saved.session,"settings":settings,"saved":job.saved.password.is_some(),"path":job.path,"restore":job.restore,"token":job.token,"hint":job.hint,"defaultHint":if job.restore {""} else {&job.saved.hint}})
+                &serde_json::json!({"note":job.note.is_some(),"session":job.saved.session,"settings":settings,"saved":job.saved.password.is_some(),"path":job.path,"restore":job.restore,"token":job.token,"hint":job.hint,"defaultHint":if job.restore {""} else {&job.saved.hint}})
                     .to_string(),
             );
         }
@@ -276,6 +296,21 @@ impl Views for Main {
         } else {
             password
         };
+        if let Some(mode) = job.note {
+            let file = notes::File {
+                root: job.root.clone(),
+                path: job.path.clone(),
+            };
+            let public = if job.restore { &job.hint } else { hint };
+            if let Err(e) = self.notes.open(mode, file, &p, password, public) {
+                return host::post_view_message(
+                    view,
+                    &serde_json::json!({"error":e.to_string()}).to_string(),
+                );
+            }
+            self.pending = None;
+            return host::post_view_message(view, "done");
+        }
         match job.execute(&p, password, hint) {
             Ok(restored) => {
                 let path = std::mem::take(&mut job.path);
@@ -328,7 +363,11 @@ impl Pending {
         if !self.restore {
             crypto::checked_hint(password, hint).map_err(|e| Error::Invalid(e.into()))?;
         }
-        self.check_editors()?;
+        notes::File {
+            path: self.path.clone(),
+            root: self.root.clone(),
+        }
+        .check_editors()?;
         let task = host::begin_task("文档库 · 密码保护", false);
         let mut data = Zeroizing::new(Vec::with_capacity(crypto::MAX + (1 << 20)));
         self.transfer(
@@ -360,6 +399,21 @@ impl Pending {
         Ok(restored)
     }
 
+    fn transfer(
+        &self,
+        p: &Project,
+        mode: &str,
+        data: &mut Vec<u8>,
+        before: Option<&str>,
+    ) -> Result<(), Error> {
+        notes::File {
+            path: self.path.clone(),
+            root: self.root.clone(),
+        }
+        .transfer(p, mode, data, before)
+    }
+}
+impl notes::File {
     fn check_editors(&self) -> Result<(), Error> {
         let src = self.path.to_lowercase();
         let base = src.strip_suffix(".oivault").unwrap_or(&src);
@@ -371,7 +425,7 @@ impl Pending {
         }
         Ok(())
     }
-    fn transfer(
+    pub(super) fn transfer(
         &self,
         p: &Project,
         mode: &str,
@@ -389,7 +443,12 @@ impl Pending {
                 include_str!("commit.ps1"),
             ])
         } else {
-            host::Command::new("python3").args(["-I", "-c", include_str!("io.py")])
+            let script = if matches!(mode, "create-note" | "update-note") {
+                include_str!("write_note.py")
+            } else {
+                include_str!("io.py")
+            };
+            host::Command::new("python3").args(["-I", "-c", script])
         };
         let child = host::start_stream(
             &cmd,

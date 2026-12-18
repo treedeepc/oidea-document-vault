@@ -19,5 +19,9 @@
   "Use the global password by default for encryption": "加密时默认使用全局密码",
   "Always enter the original password to decrypt. Changing or clearing the saved password does not update existing archives.": "每次解密都需输入加密时的密码。更换或清除全局密码不会修改已有密文。",
   "Read and write files on macOS and Linux and access the system credential store.": "在 macOS 和 Linux 读写文件并访问系统凭据存储。",
-  "Read and write Windows files, protect the global password and recover legacy archives.": "在 Windows 读写文件、保护全局密码和恢复旧版副本。"
+  "Read and write Windows files, protect the global password and recover legacy archives.": "在 Windows 读写文件、保护全局密码和恢复旧版副本。",
+  "Encrypt new notes in initialized vaults": "默认加密文档库中的新笔记",
+  "Create encrypted Markdown notes directly. This only applies to New Note in projects with a .treedeep-vault marker.": "仅对已初始化的文档库生效。使用“新建笔记”时直接创建密文，不生成明文文件。",
+  "Hide the .oivault suffix": "隐藏 .oivault 后缀",
+  "Show the original filename in Find Note and supported Project views. Files on disk keep their .oivault extension.": "在查找笔记和支持此功能的项目树中显示原文件名。磁盘文件仍保留 .oivault 后缀。"
 }

@@ -1,6 +1,7 @@
 mod credential;
 mod crypto;
 mod dialog;
+mod notes;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use dialog::Pending;
 use openidea_plugin::{
@@ -11,6 +12,7 @@ const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 #[derive(Default)]
 pub struct Main {
     pending: Option<Pending>,
+    notes: notes::Sessions,
 }
 register_plugin!(Main, views);
 
@@ -29,7 +31,11 @@ fn selected(ctx: &Invocation) -> Result<String, Error> {
     Ok(paths[0].replace('\\', "/"))
 }
 
+#[cfg(test)]
 fn run(id: &str, ctx: &Invocation) -> Result<(), Error> {
+    command(&mut Main::default(), id, ctx)
+}
+fn command(plugin: &mut Main, id: &str, ctx: &Invocation) -> Result<(), Error> {
     let p = ctx.project().ok_or("请先打开项目")?;
     let root = p.root()?.replace('\\', "/");
     let root = root.trim_end_matches('/');
@@ -44,7 +50,9 @@ fn run(id: &str, ctx: &Invocation) -> Result<(), Error> {
                 PickItem::new("legacy", "恢复旧版 Windows 账户副本"),
             ];
             match host::pick("文档库", &items)?.as_deref() {
-                Some(id @ ("init" | "home" | "new-note" | "find" | "legacy")) => run(id, ctx),
+                Some(id @ ("init" | "home" | "new-note" | "find" | "legacy")) => {
+                    command(plugin, id, ctx)
+                }
                 None => Ok(()),
                 _ => Err(Error::Invalid("无效的选择".into())),
             }
@@ -83,18 +91,35 @@ fn run(id: &str, ctx: &Invocation) -> Result<(), Error> {
                 return Err(Error::Invalid("请输入有效的笔记名称".into()));
             }
             let path = format!("{folder}/{title}.md");
+            let encrypted = format!("{path}.oivault");
+            if p.exists(&encrypted)? {
+                return Err(Error::Invalid("同名加密笔记已存在".into()));
+            }
+            if host::setting_bool("encryptNewNotes") != Some(false)
+                && p.exists(&format!("{root}/.treedeep-vault"))?
+            {
+                if p.exists(&path)? {
+                    return Err(Error::Invalid("同名笔记已存在".into()));
+                }
+                return plugin.prompt_path("create-note", ctx, encrypted);
+            }
             create(&p, &path, &format!("# {title}\n\n"))?;
             host::open_editor(&path, None)
         }
         "find" => {
             let mut files = p.find_files("**/*.md", 5000)?;
+            files.extend(p.find_files("**/*.md.oivault", 5000)?);
             files.sort();
+            let hide = host::setting_bool("hideArchiveSuffix") != Some(false);
             let items: Vec<_> = files
                 .iter()
                 .enumerate()
                 .map(|(i, path)| {
-                    PickItem::new(&i.to_string(), path.rsplit('/').next().unwrap())
-                        .description(path.strip_prefix(root).unwrap_or(path))
+                    PickItem::new(
+                        &i.to_string(),
+                        notes::display_name(path, hide).rsplit('/').next().unwrap(),
+                    )
+                    .description(path.strip_prefix(root).unwrap_or(path))
                 })
                 .collect();
             if items.is_empty() {
@@ -169,6 +194,13 @@ fn run(id: &str, ctx: &Invocation) -> Result<(), Error> {
     }
 }
 impl Plugin for Main {
+    fn handle_events(&mut self, events: &[openidea_plugin::Event], ctx: &Invocation) {
+        for event in events {
+            if let Some(action) = event.content_tab_action() {
+                self.notes.action(action, ctx);
+            }
+        }
+    }
     fn run_command(
         &mut self,
         id: &str,
@@ -178,7 +210,7 @@ impl Plugin for Main {
         if matches!(id, "protect" | "restore" | "manage-password") {
             return self.prompt(id, ctx).map(|_| None);
         }
-        if let Err(e) = run(id, ctx) {
+        if let Err(e) = command(self, id, ctx) {
             if !matches!(e, Error::Cancelled) {
                 host::notify(NotificationLevel::Error, "文档库", &e.to_string())
             }
@@ -213,6 +245,25 @@ mod tests {
             "# 中文\n\n"
         );
     }
+    #[test]
+    fn default_encryption_never_stages_plaintext_and_can_be_disabled() {
+        let h = setup();
+        let p = h.invocation().project().unwrap();
+        p.write_file("C:/project/.treedeep-vault", "vault").unwrap();
+        let mut plugin = Main::default();
+        h.answer_next_prompt(Some(&["Work"]));
+        plugin
+            .run_command("new-note", &h.invocation(), None)
+            .unwrap();
+        assert!(plugin.pending.is_some());
+        assert!(!p.exists("C:/project/笔记/Work.md").unwrap());
+        assert!(!p.exists("C:/project/笔记/Work.md.oivault").unwrap());
+        h.set_setting("encryptNewNotes", "false");
+        h.answer_next_prompt(Some(&["Other"]));
+        run("new-note", &h.invocation()).unwrap();
+        assert!(p.exists("C:/project/笔记/Other.md").unwrap());
+    }
+
     #[test]
     fn invalid_name() {
         let h = setup();

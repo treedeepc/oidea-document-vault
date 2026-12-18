@@ -19,7 +19,12 @@ button{font:inherit;background:#2563bd;color:white;border:0;border-radius:6px;pa
 </main>
 <script>
 const unlock=()=>openidea.postMessage('unlock')
-openidea.document.get().then(doc=>{document.querySelector('h1').textContent=doc.name}).catch(()=>{})
+openidea.document.get().then(doc=>{const note=doc.name.endsWith('.md.oivault')
+ document.querySelector('h1').textContent=note?doc.name.slice(0,-8):doc.name
+ if(note){
+  document.querySelector('p').textContent='解锁后在内存中编辑，保存时只写入密文。要恢复明文，请在项目树右键选择“文档库：解密”。'
+  document.querySelector('button').textContent='解锁编辑'
+ }}).catch(()=>{})
 const observer=new IntersectionObserver(entries=>{
  if(entries.some(entry=>entry.isIntersecting)){
   observer.disconnect()

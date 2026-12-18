@@ -4,6 +4,14 @@
 
 Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to link design notes, keep a daily journal, and store screenshots alongside your notes. You can also encrypt a file or folder in any trusted project without creating a vault.
 
+## Encrypted notes
+
+In initialized vaults, New Note creates encrypted notes by default. Turn this off in Document Vault → Global Password. Ordinary projects, existing files and starter templates are unchanged. To protect an existing Markdown file, close it and use Encrypt in the project tree.
+
+Enter the original password to edit an encrypted note. Ctrl+S or ⌘S writes only ciphertext. Names and hints remain visible. Hide the .oivault suffix is enabled by default and can be turned off in plugin settings. Compatible IDE builds display Plan.md with a lock and release the session when you close the editor. Older builds show Plan.md.oivault, the actual filename. Click 载入笔记 after unlocking, then save and click 释放密钥 before closing. Use the explicit Decrypt action to restore plaintext.
+
+Editing supports single UTF-8 Markdown files up to 1 MiB without NUL characters. Keep edits open if a save reports an external change. Avoid concurrent writers. Text and passwords are present in memory while editing. OS swap, clipboard history and other programs are outside this protection.
+
 ## Global password and shortcuts
 
 With a trusted project open, search Settings for Document Vault → Global Password. Use Manage Global Password to set, replace or clear it. When encrypting, confirm the target to use the saved password or choose a different password. Each decryption requires manual entry of the original password. Keep previous passwords for existing archives.

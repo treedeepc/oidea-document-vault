@@ -4,7 +4,15 @@
 
 **Organize Markdown notes, journal entries, and attachments alongside your project. Protect a file or an entire folder with a password.**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.7
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.8
+
+## Encrypted notes
+
+In initialized vaults, New Note creates encrypted notes by default. Turn this off in Document Vault → Global Password. Ordinary projects, existing files and starter templates are unchanged. To protect an existing Markdown file, close it and use Encrypt in the project tree.
+
+Enter the original password to edit an encrypted note. Ctrl+S or ⌘S writes only ciphertext. Names and hints remain visible. Hide the .oivault suffix is enabled by default and can be turned off in plugin settings. Compatible IDE builds display Plan.md with a lock and release the session when you close the editor. Older builds show Plan.md.oivault, the actual filename. Click 载入笔记 after unlocking, then save and click 释放密钥 before closing. Use the explicit Decrypt action to restore plaintext.
+
+Editing supports single UTF-8 Markdown files up to 1 MiB without NUL characters. Keep edits open if a save reports an external change. Avoid concurrent writers. Text and passwords are present in memory while editing. OS swap, clipboard history and other programs are outside this protection.
 
 ## Global password and shortcuts
 
@@ -30,13 +38,13 @@ Open an empty or existing project and choose **Tools → Document Vault → Init
 
 ## Write and find notes
 
-Open Home takes you to `首页.md`. New Note creates a Markdown file in the selected folder or in `笔记` by default. Find Note lists up to 5,000 non-ignored `.md` files with their paths. The starter files, password dialog, and some runtime messages are currently in Chinese.
+Open Home takes you to `首页.md`. New Note creates a Markdown file in the selected folder or in `笔记` by default. Find Note lists up to 5,000 ordinary and 5,000 encrypted Markdown files with their paths. The starter files, password dialog, and some runtime messages are currently in Chinese.
 
 ## Encrypt and decrypt
 
 In a trusted project, save and close the files and pause other writers. Right-click a file or subfolder in the project tree and choose **Document Vault: Encrypt**. You can do this without initializing a vault. Enter and confirm a password of at least six characters. An optional hint may contain up to 40 characters. Anyone with the archive can read the hint. It must not contain the entire password.
 
-Encryption replaces the selected item with a single `.oivault` file. Open the encrypted file to bring up the password dialog automatically. Cancel to keep it encrypted, or use the Decrypt button on the locked tab to try again. Successful decryption restores the original contents and removes the encrypted file. The restored name comes from removing the final `.oivault` suffix. Decrypted files open automatically in the editor. Restoring a folder leaves its files closed. An existing destination blocks the operation. The current window is checked for unsaved changes.
+Encryption replaces the selected item with a single `.oivault` file. For files other than encrypted Markdown notes, open the archive to bring up the password dialog automatically. Cancel to keep it encrypted, or use the Decrypt button on the locked tab to try again. Successful decryption restores the original contents and removes the encrypted file. The restored name comes from removing the final `.oivault` suffix. Decrypted files open automatically in the editor. Restoring a folder leaves its files closed. An existing destination blocks the operation. The current window is checked for unsaved changes.
 
 For archives created by early Windows account builds, use **Tools → Document Vault → Recover Legacy Windows Archive** on the original computer under the original Windows account. This command keeps the archive and writes to a new `.restored` directory.
 

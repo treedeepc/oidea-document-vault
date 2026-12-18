@@ -44,4 +44,21 @@ $mode=[Console]::ReadLine()
 $root=Read-Path
 $src=Read-Path
 if ($root -ine [IO.Directory]::GetCurrentDirectory().TrimEnd('\') -or !$src.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)) {throw 'Outside project'}
-for ($p=$src; $p; $p=[IO.Path]::GetDirectoryName($p)) {Check-Item $p}
+$check=if ($mode -eq 'create-note') {[IO.Path]::GetDirectoryName($src)} else {$src}
+for ($p=$check; $p; $p=[IO.Path]::GetDirectoryName($p)) {Check-Item $p}
+function Get-Digest($bytes) {
+    [Convert]::ToBase64String([Security.Cryptography.SHA256]::Create().ComputeHash($bytes))
+}
+$items=[Collections.ArrayList]::new()
+function Get-Source {
+    if ($mode -in 'pack','save') {
+        $script:total=0
+        $script:count=0
+        $buf=[IO.MemoryStream]::new()
+        $w=[IO.BinaryWriter]::new($buf)
+        Pack-Item $src ([IO.Path]::GetFileName($src))
+        return ,$buf.ToArray()
+    }
+    if ([IO.FileInfo]::new($src).Length -gt 37MB) {throw 'Archive too large'}
+    return ,([IO.File]::ReadAllBytes($src))
+}

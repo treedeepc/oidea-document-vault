@@ -29,7 +29,11 @@ fn io(
             "python3",
             "-I",
             "-c",
-            include_str!("../src/io.py"),
+            if matches!(mode, "create-note" | "update-note") {
+                include_str!("../src/write_note.py")
+            } else {
+                include_str!("../src/io.py")
+            },
         ]);
         let d = Command::new("wsl.exe")
             .args(["-d", "Debian", "--exec", "pwd"])
@@ -62,7 +66,7 @@ fn io(
         STANDARD.encode(dir),
         STANDARD.encode(path)
     );
-    if matches!(mode, "save" | "extract") {
+    if matches!(mode, "save" | "extract" | "create-note" | "update-note") {
         text += &format!(
             "{}\n{}\n{}",
             STANDARD.encode(Sha256::digest(old)),
@@ -156,4 +160,26 @@ fn both_directions() {
         }
         assert!(!root.exists());
     }
+}
+
+#[test]
+#[ignore = "Needs Windows PowerShell and WSL Debian"]
+fn encrypted_note_never_writes_a_plain_file_and_refuses_stale_updates() {
+    let root = std::env::current_dir()
+        .unwrap()
+        .join(format!("target/note-test-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let name = "工作计划.md.oivault";
+    let first = b"OIVAULT3first-ciphertext";
+    let second = b"OIVAULT3second-ciphertext";
+    for linux in [true, false] {
+        io(&root, linux, "create-note", name, first, b"", true);
+        io(&root, linux, "create-note", name, second, b"", false);
+        io(&root, !linux, "update-note", name, second, first, true);
+        io(&root, linux, "update-note", name, first, first, false);
+        assert_eq!(fs::read(root.join(name)).unwrap(), second);
+        assert_eq!(root.read_dir().unwrap().count(), 1);
+        fs::remove_file(root.join(name)).unwrap();
+    }
+    fs::remove_dir(root).unwrap();
 }
