@@ -4,7 +4,13 @@
 
 **用 Markdown 整理项目笔记、日记和附件，用密码保护单个文件或整个目录。**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.8
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.9
+
+## 搭配使用文档库、Atlas 和 Markdown 导出器
+
+在**文档库**中打开 `首页.md`，用 `[第一篇笔记](笔记/第一篇笔记.md)` 链接笔记。在项目树中右键点击首页或目录，选择 **Atlas：分析当前**，查看链接和反向引用。打开准备分享的笔记，用 **Markdown 导出器** 生成 PDF、PNG、可编辑 Word 或离线 HTML。
+
+三款插件可单独安装，通过项目中的普通 Markdown 文件配合使用。加密的 `.oivault` 文件不参与关系分析或导出。
 
 ## 加密笔记
 

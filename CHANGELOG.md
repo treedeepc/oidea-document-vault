@@ -1,5 +1,9 @@
 # Release Notes
 
+## 0.1.9 · 2026-12-18
+
+- Added a guide to organizing notes from the vault home page, reviewing links in Code Atlas and sharing documents with Markdown Exporter. Clarified the scope of encrypted files.
+
 ## 0.1.8 · 2026-12-18
 
 - Edit encrypted Markdown notes in memory and save ciphertext directly. New Note encrypts by default in initialized vaults. Added an option to hide the .oivault suffix.

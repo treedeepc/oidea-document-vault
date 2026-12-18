@@ -4,6 +4,12 @@
 
 Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to link design notes, keep a daily journal, and store screenshots alongside your notes. You can also encrypt a file or folder in any trusted project without creating a vault.
 
+## Using Document Vault, Code Atlas and Markdown Exporter together
+
+Open `首页.md` in **Document Vault** and link a note with `[First note](笔记/第一篇笔记.md)`. Right-click the home page or folder in the project tree and choose **Atlas: Analyze Current** to inspect links and backlinks. Open the note you want to share and use **Markdown Exporter** to create a PDF, PNG, editable Word document or offline HTML.
+
+Each plugin works independently. They share ordinary Markdown files in the project. Encrypted `.oivault` files are excluded from analysis and export.
+
 ## Encrypted notes
 
 In initialized vaults, New Note creates encrypted notes by default. Turn this off in Document Vault → Global Password. Ordinary projects, existing files and starter templates are unchanged. To protect an existing Markdown file, close it and use Encrypt in the project tree.

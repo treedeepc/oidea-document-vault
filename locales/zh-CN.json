@@ -1,7 +1,7 @@
 {
   "Document Vault": "文档库",
   "Encrypted file": "加密文件",
-  "Organize Markdown notes, journals, and attachments in OpenIDEA. Encrypt individual files or entire folders in any trusted project.": "在 OpenIDEA 中整理 Markdown 笔记、日记和附件，支持在任意受信任项目中加密单个文件或整个目录。",
+  "Organize Markdown notes, journals and attachments. Protect files and folders with passwords. Use Code Atlas to trace links and Markdown Exporter to publish selected notes.": "整理 Markdown 笔记、日记和附件，用密码保护文件或文件夹。可搭配 Atlas 分析笔记关系，用 Markdown 导出器生成 PDF、PNG、Word 或离线 HTML。",
   "Document Vault: Initialize Vault": "文档库：初始化文档库",
   "Document Vault: Open Home": "文档库：打开首页",
   "Document Vault: New Note": "文档库：新建笔记",

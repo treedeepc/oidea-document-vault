@@ -4,7 +4,13 @@
 
 **Organize Markdown notes, journal entries, and attachments alongside your project. Protect a file or an entire folder with a password.**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.8
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.9
+
+## Using Document Vault, Code Atlas and Markdown Exporter together
+
+Open `首页.md` in **Document Vault** and link a note with `[First note](笔记/第一篇笔记.md)`. Right-click the home page or folder in the project tree and choose **Atlas: Analyze Current** to inspect links and backlinks. Open the note you want to share and use **Markdown Exporter** to create a PDF, PNG, editable Word document or offline HTML.
+
+Each plugin works independently. They share ordinary Markdown files in the project. Encrypted `.oivault` files are excluded from analysis and export.
 
 ## Encrypted notes
 
