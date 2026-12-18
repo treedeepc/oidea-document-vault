@@ -1,7 +1,7 @@
 id = "treedeep.vault"
 name = "Document Vault"
 description = "Organize Markdown notes, journals, and attachments in OpenIDEA. Encrypt individual files or entire folders in any trusted project."
-version = "0.1.3"
+version = "0.1.4"
 authors = ["TreeDeep <shushen@treedeep.cn>"]
 homepage = "https://treedeep.cn"
 description-file = "docs/plugin-overview.md"
@@ -16,9 +16,9 @@ required = ["project.read", "project.write", "editor.read"]
 optional = ["process:powershell.exe", "process:python3"]
 
 [capabilities.reasons]
-"process:python3" = "Read and write files on macOS and Linux. The plugin handles the password."
+"process:python3" = "Read and write files on macOS and Linux and access the system credential store."
 "project.write" = "Create the vault and Markdown notes in the current project."
-"process:powershell.exe" = "Read and write files on Windows and recover legacy archives."
+"process:powershell.exe" = "Read and write Windows files, protect the global password and recover legacy archives."
 
 [[contributes.commands]]
 id = "vault-tools"
@@ -117,3 +117,37 @@ height = 314
 
 [[contributes.projectGenerators]]
 path = "generators/vault.toml"
+
+[[contributes.keymaps]]
+command = "protect"
+key = "Ctrl+Alt+Shift+X"
+mac = "Meta+Alt+Shift+X"
+
+[[contributes.keymaps]]
+command = "restore"
+key = "Ctrl+Alt+Shift+D"
+mac = "Meta+Alt+Shift+D"
+
+[[contributes.commands]]
+id = "manage-password"
+title = "Document Vault: Manage Global Password"
+category = "Document Vault"
+
+[contributes.settings]
+title = "Document Vault"
+
+[[contributes.settings.pages]]
+id = "password"
+title = "Global Password"
+schema = "password-settings.json"
+
+[[contributes.settings.pages.actions]]
+title = "Manage Global Password…"
+command = "manage-password"
+
+[[contributes.dialogs]]
+id = "vault-password"
+title = "Document Vault · Global Password"
+web = "web/password.html"
+width = 500
+height = 360

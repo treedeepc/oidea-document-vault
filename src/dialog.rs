@@ -2,9 +2,12 @@ use super::*;
 use openidea_plugin::views::{View, ViewEvent, Viewport, Views};
 use sha2::{Digest, Sha256};
 use zeroize::{Zeroize, Zeroizing};
+const SETTINGS: &str = "vault-password";
 const ENCRYPT: &str = "vault-encrypt";
 const DECRYPT: &str = "vault-decrypt";
 pub(super) struct Pending {
+    view: &'static str,
+    saved: credential::Credential,
     root: String,
     path: String,
     restore: bool,
@@ -14,7 +17,49 @@ pub(super) struct Pending {
 
 impl Main {
     pub(super) fn prompt(&mut self, id: &str, ctx: &Invocation) -> Result<(), Error> {
-        self.prompt_path(id, ctx, selected(ctx)?)
+        let path = if id == "manage-password" {
+            String::new()
+        } else if !ctx.selected_paths().is_empty() {
+            selected(ctx)?
+        } else {
+            let current = ctx.editor().map(|e| e.path().replace('\\', "/"));
+            if let Some(path) =
+                current.filter(|path| path.ends_with(".oivault") == (id == "restore"))
+            {
+                path
+            } else {
+                let p = ctx.project().ok_or("请先打开项目")?;
+                let restoring = id == "restore";
+                let files = p.find_files(if restoring { "**/*.oivault" } else { "**/*" }, 5000)?;
+                let choices: Vec<_> = files
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, f)| f.ends_with(".oivault") == restoring)
+                    .map(|(i, f)| PickItem::new(&i.to_string(), f))
+                    .collect();
+                if choices.is_empty() {
+                    return Err(Error::Invalid(
+                        "请在项目树中右键选择对应的文件或目录".into(),
+                    ));
+                }
+                let Some(index) = host::pick(
+                    if restoring {
+                        "选择要解密的文件"
+                    } else {
+                        "选择要加密的文件"
+                    },
+                    &choices,
+                )?
+                else {
+                    return Ok(());
+                };
+                files
+                    .get(index.parse::<usize>().map_err(|_| "无效的选择")?)
+                    .ok_or("无效的选择")?
+                    .replace('\\', "/")
+            }
+        };
+        self.prompt_path(id, ctx, path)
     }
 
     fn prompt_path(&mut self, id: &str, ctx: &Invocation, path: String) -> Result<(), Error> {
@@ -26,9 +71,11 @@ impl Main {
             .ok_or("请先打开项目")?
             .root()?
             .replace('\\', "/");
-        if (id == "restore") != path.ends_with(".oivault")
-            || path.ends_with("/.oivault")
-            || root.starts_with("//")
+        if id != "manage-password"
+            && ((id == "restore") != path.ends_with(".oivault")
+                || path.ends_with("/.oivault")
+                || root.starts_with("//")
+                || !path.starts_with(&format!("{}/", root.trim_end_matches('/'))))
         {
             return Err(Error::Invalid(
                 "请选择项目内的普通文件、目录或对应的 .oivault 文件".into(),
@@ -39,7 +86,14 @@ impl Main {
         }
         let mut nonce = [0u8; 16];
         getrandom::fill(&mut nonce).map_err(|_| Error::Failed("无法生成随机数".into()))?;
+        let view = match id {
+            "manage-password" => SETTINGS,
+            "restore" => DECRYPT,
+            _ => ENCRYPT,
+        };
         let job = Pending {
+            view,
+            saved: Default::default(),
             root,
             path,
             restore: id == "restore",
@@ -47,7 +101,7 @@ impl Main {
             hint: String::new(),
         };
         self.pending = Some(job);
-        let result = host::reveal_view(if id == "restore" { DECRYPT } else { ENCRYPT });
+        let result = host::reveal_view(view);
         if result.is_err() {
             self.pending = None;
         }
@@ -73,11 +127,8 @@ impl Views for Main {
             }
             return Ok(());
         }
-        if !matches!(view, ENCRYPT | DECRYPT)
-            || self
-                .pending
-                .as_ref()
-                .is_some_and(|job| job.restore != (view == DECRYPT))
+        if !matches!(view, ENCRYPT | DECRYPT | SETTINGS)
+            || self.pending.as_ref().is_some_and(|job| job.view != view)
         {
             return Ok(());
         }
@@ -111,9 +162,23 @@ impl Views for Main {
                     }
                 }
             }
+            let settings = view == SETTINGS;
+            if settings || host::setting_bool("useGlobalPassword") != Some(false) {
+                match credential::load(&job.root) {
+                    Ok(saved) => job.saved = saved,
+                    Err(_) if settings => {
+                        return host::post_view_message(
+                            view,
+                            &serde_json::json!({"blocked":credential::UNAVAILABLE,"settings":true})
+                                .to_string(),
+                        );
+                    }
+                    Err(_) => job.saved = Default::default(),
+                }
+            }
             return host::post_view_message(
                 view,
-                &serde_json::json!({"path":job.path,"restore":job.restore,"token":job.token,"hint":job.hint})
+                &serde_json::json!({"session":job.saved.session,"settings":settings,"saved":job.saved.password.is_some(),"path":job.path,"restore":job.restore,"token":job.token,"hint":job.hint})
                     .to_string(),
             );
         }
@@ -126,6 +191,39 @@ impl Views for Main {
         let Some((password, hint)) = password.split_once('\n') else {
             return host::post_view_message(view, "expired");
         };
+        if view == SETTINGS {
+            let new_password = match password {
+                "set" => Some(hint),
+                "clear" if job.saved.password.is_some() && hint.is_empty() => None,
+                _ => return host::post_view_message(view, "expired"),
+            };
+            if let Err(e) = credential::update(&job.root, new_password) {
+                return host::post_view_message(
+                    view,
+                    &serde_json::json!({"error":e.to_string()}).to_string(),
+                );
+            }
+            self.pending = None;
+            host::notify(
+                NotificationLevel::Info,
+                "文档库",
+                if new_password.is_some() {
+                    "已保存全局密码"
+                } else {
+                    "已清除全局密码"
+                },
+            );
+            return host::post_view_message(view, "done");
+        }
+        let use_saved = password.is_empty();
+        let password = if use_saved {
+            let Some(saved) = &job.saved.password else {
+                return host::post_view_message(view, "expired");
+            };
+            saved.as_str()
+        } else {
+            password
+        };
         match job.execute(&p, password, hint) {
             Ok(restored) => {
                 let path = std::mem::take(&mut job.path);
@@ -136,7 +234,8 @@ impl Views for Main {
             }
             Err(e) => host::post_view_message(
                 view,
-                &serde_json::json!({"error":e.to_string()}).to_string(),
+                &serde_json::json!({"error":e.to_string(),"manual":use_saved && job.restore})
+                    .to_string(),
             ),
         }
     }
@@ -300,6 +399,109 @@ impl Pending {
 mod tests {
     use super::*;
     use openidea_plugin::mock::MockHost;
+    #[test]
+    fn global_password_is_private_optional_and_checked_for_hints() {
+        let h = MockHost::install().with_capabilities(&[
+            "project.read",
+            "editor.read",
+            "process:python3",
+        ]);
+        h.set_project_root(Some("/work"));
+        h.open_editor("/work/active.md", "markdown", "active", &[]);
+        h.on_process("python3", |args, input| {
+            assert_eq!(input, Some("get\n\n"));
+            assert!(!args.join("").contains("test-phrase"));
+            Ok(openidea_plugin::ProcessOutput {
+                status: Some(0),
+                stdout: STANDARD.encode("test-phrase"),
+                stderr: String::new(),
+            })
+        });
+        let mut plugin = Main::default();
+        let message = |m: &str| ViewEvent::Message(m.into());
+        plugin
+            .run_command("protect", &h.invocation(), None)
+            .unwrap();
+        plugin
+            .handle(ENCRYPT, message("ready"), &h.invocation())
+            .unwrap();
+        assert!(h.process_runs()[0].cwd.is_none());
+        let payload = &h.view_messages()[0].1;
+        assert!(!payload.contains("test-phrase"));
+        let json: serde_json::Value = serde_json::from_str(payload).unwrap();
+        assert_eq!(json["path"], "/work/active.md");
+        assert_eq!(json["saved"], true);
+        let token = json["token"].as_str().unwrap();
+        plugin
+            .handle(
+                ENCRYPT,
+                message(&format!("{token}\n\nTest-Phrase!")),
+                &h.invocation(),
+            )
+            .unwrap();
+        assert!(h.view_messages().last().unwrap().1.contains("完整密码"));
+        h.set_setting("useGlobalPassword", "false");
+        let mut other = Main::default();
+        other.prompt("protect", &h.invocation()).unwrap();
+        other
+            .handle(ENCRYPT, message("ready"), &h.invocation())
+            .unwrap();
+        assert!(other.pending.unwrap().saved.password.is_none());
+        assert_eq!(h.process_runs().len(), 1);
+    }
+
+    #[test]
+    fn settings_require_the_right_view_token_and_valid_password() {
+        let h = MockHost::install().with_capabilities(&["project.read", "process:powershell.exe"]);
+        h.set_project_root(Some("C:/project"));
+        h.on_process("powershell.exe", |args, input| {
+            assert!(!args.join("").contains("only-test"));
+            let status = match input.unwrap() {
+                "get\n\n" => 3,
+                "set\nb25seS10ZXN0\n" => 0,
+                _ => panic!("unexpected credential request"),
+            };
+            Ok(openidea_plugin::ProcessOutput {
+                status: Some(status),
+                stdout: String::new(),
+                stderr: String::new(),
+            })
+        });
+        let mut plugin = Main::default();
+        plugin
+            .run_command("manage-password", &h.invocation(), None)
+            .unwrap();
+        let message = |m: &str| ViewEvent::Message(m.into());
+        plugin
+            .handle(SETTINGS, message("ready"), &h.invocation())
+            .unwrap();
+        let token = plugin.pending.as_ref().unwrap().token.clone();
+        let set = format!("{token}\nset\nonly-test");
+        plugin
+            .handle(ENCRYPT, message(&set), &h.invocation())
+            .unwrap();
+        plugin
+            .handle(SETTINGS, message("other\nset\nonly-test"), &h.invocation())
+            .unwrap();
+        plugin
+            .handle(
+                SETTINGS,
+                message(&format!("{token}\nset\nshort")),
+                &h.invocation(),
+            )
+            .unwrap();
+        assert_eq!(h.process_runs().len(), 1);
+        plugin
+            .handle(SETTINGS, message(&set), &h.invocation())
+            .unwrap();
+        assert_eq!(h.process_runs().len(), 2);
+        assert!(plugin.pending.is_none());
+        assert!(
+            h.view_messages()
+                .iter()
+                .all(|(_, s)| !s.contains("only-test"))
+        );
+    }
     #[test]
     fn only_restored_files_open_in_the_editor() {
         let h = MockHost::install().with_capabilities(&["project.read", "editor.read"]);

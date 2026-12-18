@@ -1,3 +1,4 @@
+mod credential;
 mod crypto;
 mod dialog;
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -174,7 +175,7 @@ impl Plugin for Main {
         ctx: &Invocation,
         _: Option<&str>,
     ) -> Result<Option<String>, Error> {
-        if matches!(id, "protect" | "restore") {
+        if matches!(id, "protect" | "restore" | "manage-password") {
             return self.prompt(id, ctx).map(|_| None);
         }
         if let Err(e) = run(id, ctx) {

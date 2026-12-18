@@ -4,7 +4,15 @@
 
 **Organize Markdown notes, journal entries, and attachments alongside your project. Protect a file or an entire folder with a password.**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.3
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.4
+
+## Global password and shortcuts
+
+With a trusted project open, search Settings for Document Vault → Global Password. Use Manage Global Password to set, replace or clear it. With the default enabled, confirm the target or choose a different password. Keep previous passwords for existing archives. Anyone with access to this OS account can use the plugin to decrypt files.
+
+Windows uses current-user DPAPI, macOS uses Keychain, and Linux uses /usr/bin/secret-tool with an unlocked Secret Service. Without that tool, libkeyutils can retain the password in the user keyring until reboot. WSL and remote hosts have separate credentials. Manual entry remains available without a credential store.
+
+Press Ctrl+Alt+Shift+X to encrypt or Ctrl+Alt+Shift+D to decrypt (⌘⌥⇧X or ⌘⌥⇧D on macOS). Commands use a supplied selection, then a compatible active editor, then a file picker. For folders, use the project tree context menu.
 
 ## Install
 
@@ -12,7 +20,7 @@ Download the signed [Document Vault package](https://github.com/treedeepc/oidea-
 
 Choose **New Project → 文档库** to start a vault. On OpenIDEA 0.1.60, use [Document Vault 0.1.1](https://github.com/treedeepc/oidea-document-vault/releases/tag/v0.1.1).
 
-On hosts with Tools submenu support, expand Tools → Document Vault for all five commands. On stock 0.1.61, click Document Vault to open the command picker.
+On hosts with Tools submenu support, expand Tools → Document Vault for the vault commands. On stock 0.1.61, click Document Vault to open the command picker.
 
 Creating or initializing a vault adds a `.treedeep-vault` project marker at the root. It contains only the plugin ID so the marketplace can recognize the vault. Existing markers are preserved.
 

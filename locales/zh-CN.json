@@ -11,7 +11,13 @@
   "Document Vault: Recover Legacy Windows Archive": "文档库：恢复旧版 Windows 账户副本",
   "Document Vault · Encrypt": "文档库 · 加密",
   "Document Vault · Decrypt": "文档库 · 解密",
-  "Read and write files on macOS and Linux. The plugin handles the password.": "macOS 和 Linux 本地读写文件与目录。密码仅由插件处理。",
   "Create the vault and Markdown notes in the current project.": "在当前项目创建文档库和 Markdown 笔记。",
-  "Read and write files on Windows and recover legacy archives.": "Windows 本地读写文件与恢复旧版副本。"
+  "Document Vault: Manage Global Password": "文档库：管理全局密码",
+  "Document Vault · Global Password": "文档库 · 全局密码",
+  "Global Password": "全局密码",
+  "Manage Global Password…": "管理全局密码…",
+  "Use the global password by default": "默认使用全局密码",
+  "Reuse the saved password after confirmation. Changing or clearing it does not update existing archives.": "确认后使用已保存的密码。更换或清除全局密码不会修改已有密文。",
+  "Read and write files on macOS and Linux and access the system credential store.": "在 macOS 和 Linux 读写文件并访问系统凭据存储。",
+  "Read and write Windows files, protect the global password and recover legacy archives.": "在 Windows 读写文件、保护全局密码和恢复旧版副本。"
 }

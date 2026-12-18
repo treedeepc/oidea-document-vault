@@ -65,7 +65,7 @@ def main():
         package = Path(tmp) / name
         run(args.cli, "pack", ".", *sign, "--out", str(package))
         run(args.cli, "check", str(package))
-        required = docs + ["plugin.toml", "dist/plugin.wasm", "web/locked.html", "web/password.html",
+        required = docs + ["plugin.toml", "password-settings.json", "dist/plugin.wasm", "web/locked.html", "web/password.html",
                            "locales/zh-CN.json", "generators/vault.toml", "icon.svg", "NOTICE.md"]
         with zipfile.ZipFile(package) as archive:
             if archive.testzip() or any(archive.read(path) != (ROOT / path).read_bytes() for path in required):

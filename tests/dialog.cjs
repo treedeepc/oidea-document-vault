@@ -60,6 +60,34 @@ async function test(){
  await f.evaluate(()=>receive('done'))
  await page.waitForFunction(()=>received[2]==='closed',null,{timeout:2000})
  }
+ for(const [settings,saved,restore] of [[true,false,false],[true,true,false],[false,true,false],[false,true,true]]){
+  const html=fs.readFileSync('web/password.html','utf8')
+  await page.setViewportSize({width:500,height:settings?322:restore?276:382})
+  await page.goto('data:text/html,fixture')
+  await page.setContent(html.replace('<script>','<script>window.sent=[];window.openidea={onMessage:f=>window.receive=f,postMessage:m=>sent.push(m),dialog:{close:()=>{}}}</script><script>'))
+  await page.evaluate(m=>receive(JSON.stringify(m)),{settings,saved,restore,path:'/project/test.md',token:'test',hint:restore?'earlier':''})
+  const click=id=>page.locator('#'+id).click()
+  const fill=async()=>{await page.fill('#pwd','123456');if(!restore)await page.fill('#repeat','123456')}
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight))
+  if(settings&&saved){
+   await click('clear')
+   assert.deepEqual(await page.evaluate(()=>sent),['ready'])
+   await click('clear')
+   assert.equal(await page.evaluate(()=>sent[1]),'test\nclear\n')
+  }else if(settings){
+   await fill();await click('go')
+   assert.equal(await page.evaluate(()=>sent[1]),'test\nset\n123456')
+  }else{
+   assert.ok(await page.locator('#pwd').isHidden())
+   await click('go')
+   assert.equal(await page.evaluate(()=>sent[1]),'test\n\n')
+   await page.evaluate(manual=>receive(JSON.stringify({error:'error',manual})),restore)
+   if(!restore)await click('mode')
+   await fill();await click('go')
+   assert.equal(await page.evaluate(()=>sent[2]),'test\n123456\n')
+  }
+ }
+ console.log('Global password dialog checks passed')
  }finally{await b.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

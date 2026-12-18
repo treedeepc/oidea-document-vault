@@ -1,5 +1,10 @@
 # Release Notes
 
+## 0.1.4 · 2026-12-18
+
+- Manage a global password in plugin settings. Override it per operation and keep old passwords for existing archives.
+- Encrypt and decrypt with Ctrl+Alt+Shift+X / D (⌘⌥⇧X / D on macOS).
+
 ## 0.1.3 · 2026-12-18
 
 - New and initialized vaults include a `.treedeep-vault` project marker for marketplace suggestions.

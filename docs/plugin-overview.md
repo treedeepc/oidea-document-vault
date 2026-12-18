@@ -4,6 +4,14 @@
 
 Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to link design notes, keep a daily journal, and store screenshots alongside your notes. You can also encrypt a file or folder in any trusted project without creating a vault.
 
+## Global password and shortcuts
+
+With a trusted project open, search Settings for Document Vault → Global Password. Use Manage Global Password to set, replace or clear it. With the default enabled, confirm the target or choose a different password. Keep previous passwords for existing archives. Anyone with access to this OS account can use the plugin to decrypt files.
+
+Windows uses current-user DPAPI, macOS uses Keychain, and Linux uses /usr/bin/secret-tool with an unlocked Secret Service. Without that tool, libkeyutils can retain the password in the user keyring until reboot. WSL and remote hosts have separate credentials. Manual entry remains available without a credential store.
+
+Press Ctrl+Alt+Shift+X to encrypt or Ctrl+Alt+Shift+D to decrypt (⌘⌥⇧X or ⌘⌥⇧D on macOS). Commands use a supplied selection, then a compatible active editor, then a file picker. For folders, use the project tree context menu.
+
 ## Start a notebook
 
 - **New project** — Choose **New Project → 文档库** in OpenIDEA 0.1.61.
