@@ -1,7 +1,7 @@
 id = "treedeep.vault"
 name = "Document Vault"
-description = "Organize Markdown notes, journals and attachments. Protect files and folders with passwords. Use Code Atlas to trace links and Markdown Exporter to publish selected notes."
-version = "0.1.9"
+description = "Tag and organize Markdown notes, journals and attachments. Protect files and folders with passwords. Use Code Atlas to trace links and Markdown Exporter to publish selected notes."
+version = "0.1.10"
 authors = ["TreeDeep <shushen@treedeep.cn>"]
 homepage = "https://treedeep.cn"
 description-file = "docs/plugin-overview.md"
@@ -31,7 +31,7 @@ command = "vault-tools"
 
 [[contributes.toolsSubmenus]]
 command = "vault-tools"
-commands = ["init", "home", "new-note", "find", "legacy"]
+commands = ["init", "home", "new-note", "find", "find-tag", "legacy"]
 
 [[contributes.commands]]
 id = "init"
@@ -63,6 +63,22 @@ when = "resourceSelectionCount == 1 && resourceIsDir"
 [[contributes.commands]]
 id = "find"
 title = "Document Vault: Find Note"
+category = "Document Vault"
+
+[[contributes.commands]]
+id = "edit-tags"
+title = "Document Vault: Edit Tags"
+category = "Document Vault"
+
+[[contributes.menus]]
+menu = "projectView.context"
+command = "edit-tags"
+submenu = "Document Vault"
+when = "resourceSelectionCount == 1 && !resourceIsDir && (resourceExtname == .md || resourceExtname == .MD || resourceExtname == .markdown || resourceExtname == .MARKDOWN)"
+
+[[contributes.commands]]
+id = "find-tag"
+title = "Document Vault: Find by Tag"
 category = "Document Vault"
 
 [[contributes.commands]]

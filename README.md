@@ -4,7 +4,22 @@
 
 **Organize Markdown notes, journal entries, and attachments alongside your project. Protect a file or an entire folder with a password.**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.9
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.10
+
+## Note tags
+
+Right-click a plain Markdown file and choose Document Vault → Edit Tags. Separate tags with commas or clear the field to remove them. Use Tools → Document Vault → Find by Tag to open a note. Code Atlas can group notes by the same YAML tags.
+
+```yaml
+---
+title: 读书笔记
+tags: [项目, 读书]
+aliases: [阅读记录]
+date: 2026-12-18
+---
+```
+
+Tag search reads plain Markdown files only, up to 5,000 notes, 1 MiB per file and 32 MiB in total. You can type tags inside an unlocked encrypted note. They are not indexed.
 
 ## Using Document Vault, Code Atlas and Markdown Exporter together
 

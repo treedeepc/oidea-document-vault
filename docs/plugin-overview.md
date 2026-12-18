@@ -4,6 +4,21 @@
 
 Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to link design notes, keep a daily journal, and store screenshots alongside your notes. You can also encrypt a file or folder in any trusted project without creating a vault.
 
+## Note tags
+
+Right-click a plain Markdown file and choose Document Vault → Edit Tags. Separate tags with commas or clear the field to remove them. Use Tools → Document Vault → Find by Tag to open a note. Code Atlas can group notes by the same YAML tags.
+
+```yaml
+---
+title: 读书笔记
+tags: [项目, 读书]
+aliases: [阅读记录]
+date: 2026-12-18
+---
+```
+
+Tag search reads plain Markdown files only, up to 5,000 notes, 1 MiB per file and 32 MiB in total. You can type tags inside an unlocked encrypted note. They are not indexed.
+
 ## Using Document Vault, Code Atlas and Markdown Exporter together
 
 Open `首页.md` in **Document Vault** and link a note with `[First note](笔记/第一篇笔记.md)`. Right-click the home page or folder in the project tree and choose **Atlas: Analyze Current** to inspect links and backlinks. Open the note you want to share and use **Markdown Exporter** to create a PDF, PNG, editable Word document or offline HTML.

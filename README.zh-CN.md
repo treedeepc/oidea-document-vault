@@ -4,7 +4,22 @@
 
 **用 Markdown 整理项目笔记、日记和附件，用密码保护单个文件或整个目录。**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.9
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.10
+
+## 笔记标签
+
+右键普通 Markdown 文件，选择“文档库 → 编辑标签”。用逗号分隔多个标签，清空可移除。通过“工具 → 文档库 → 按标签查找”选择标签和笔记。标签以 YAML 写在文件开头，Atlas 可将相同标签的笔记连到一起。
+
+```yaml
+---
+title: 读书笔记
+tags: [项目, 读书]
+aliases: [阅读记录]
+date: 2026-12-18
+---
+```
+
+标签查找仅读取普通 Markdown 文件，最多 5,000 篇、单篇 1 MiB、总计 32 MiB。加密笔记可在解锁后手写元数据，不建立明文索引。
 
 ## 搭配使用文档库、Atlas 和 Markdown 导出器
 

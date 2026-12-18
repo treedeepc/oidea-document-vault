@@ -1,7 +1,9 @@
 mod credential;
 mod crypto;
 mod dialog;
+mod frontmatter;
 mod notes;
+mod tags;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use dialog::Pending;
 use openidea_plugin::{
@@ -47,10 +49,11 @@ fn command(plugin: &mut Main, id: &str, ctx: &Invocation) -> Result<(), Error> {
                 PickItem::new("home", "打开首页"),
                 PickItem::new("new-note", "新建笔记"),
                 PickItem::new("find", "查找笔记"),
+                PickItem::new("find-tag", "按标签查找"),
                 PickItem::new("legacy", "恢复旧版 Windows 账户副本"),
             ];
             match host::pick("文档库", &items)?.as_deref() {
-                Some(id @ ("init" | "home" | "new-note" | "find" | "legacy")) => {
+                Some(id @ ("init" | "home" | "new-note" | "find" | "find-tag" | "legacy")) => {
                     command(plugin, id, ctx)
                 }
                 None => Ok(()),
@@ -106,6 +109,8 @@ fn command(plugin: &mut Main, id: &str, ctx: &Invocation) -> Result<(), Error> {
             create(&p, &path, &format!("# {title}\n\n"))?;
             host::open_editor(&path, None)
         }
+        "edit-tags" => tags::edit(&p, &selected(ctx)?),
+        "find-tag" => tags::find(&p),
         "find" => {
             let mut files = p.find_files("**/*.md", 5000)?;
             files.extend(p.find_files("**/*.md.oivault", 5000)?);
@@ -229,6 +234,29 @@ mod tests {
         h.set_project_root(Some("C:/project"));
         h
     }
+    #[test]
+    fn edit_tags_from_tree_preserves_existing_document() {
+        let h = MockHost::install().with_capabilities(&[
+            "project.read",
+            "project.write",
+            "editor.read",
+        ]);
+        h.set_project_root(Some("C:/project"));
+        let p = h.invocation().project().unwrap();
+        let path = "C:/project/笔记.md";
+        p.write_file(path, "---\ntitle: 旧标题\ntags: [甲, 乙]\n---\n正文")
+            .unwrap();
+        h.select_paths(&[path]);
+        h.answer_next_prompt(Some(&["甲，读书"]));
+        run("edit-tags", &h.invocation()).unwrap();
+        assert_eq!(
+            p.read_file(path).unwrap(),
+            "---\ntitle: 旧标题\ntags: [\"甲\",\"读书\"]\n---\n正文"
+        );
+        h.select_paths(&["C:/project/加密.md.oivault"]);
+        assert!(run("edit-tags", &h.invocation()).is_err());
+    }
+
     #[test]
     fn new_and_duplicate() {
         let h = setup();

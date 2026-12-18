@@ -1,5 +1,9 @@
 # Release Notes
 
+## 0.1.10 · 2026-12-18
+
+- Edit Markdown tags in YAML front matter and find notes by tag. Code Atlas can show notes with shared tags. Encrypted notes are excluded from tag search.
+
 ## 0.1.9 · 2026-12-18
 
 - Added a guide to organizing notes from the vault home page, reviewing links in Code Atlas and sharing documents with Markdown Exporter. Clarified the scope of encrypted files.
