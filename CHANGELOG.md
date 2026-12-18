@@ -1,5 +1,9 @@
 # Release Notes
 
+## 0.1.6 · 2026-12-18
+
+- Use the global password only for encryption. Each decryption requires manual entry of the original password and still shows the archive’s hint.
+
 ## 0.1.5 · 2026-12-18
 
 - Set an optional global hint of up to 40 characters. Leave both password fields blank to edit just the hint. When encrypting with the global password, edit or clear the suggested hint for each file. The hint is public in the archive and cannot contain the full password. Decryption shows only the hint saved in that archive.

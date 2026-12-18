@@ -163,7 +163,9 @@ impl Views for Main {
                 }
             }
             let settings = view == SETTINGS;
-            if settings || host::setting_bool("useGlobalPassword") != Some(false) {
+            if settings
+                || (view == ENCRYPT && host::setting_bool("useGlobalPassword") != Some(false))
+            {
                 match credential::load(&job.root) {
                     Ok(saved) => job.saved = saved,
                     Err(_) if settings => {
@@ -231,8 +233,10 @@ impl Views for Main {
             );
             return host::post_view_message(view, "done");
         }
-        let use_saved = password.is_empty();
-        let password = if use_saved {
+        if job.restore && password.is_empty() {
+            return host::post_view_message(view, r#"{"error":"请输入加密时使用的密码。"}"#);
+        }
+        let password = if password.is_empty() {
             let Some(saved) = &job.saved.password else {
                 return host::post_view_message(view, "expired");
             };
@@ -250,8 +254,7 @@ impl Views for Main {
             }
             Err(e) => host::post_view_message(
                 view,
-                &serde_json::json!({"error":e.to_string(),"manual":use_saved && job.restore})
-                    .to_string(),
+                &serde_json::json!({"error":e.to_string()}).to_string(),
             ),
         }
     }
@@ -575,6 +578,38 @@ mod tests {
                 .all(|(_, s)| !s.contains("only-test"))
         );
     }
+    #[test]
+    fn decryption_never_accepts_a_saved_password_even_with_a_blank_submission() {
+        let h = MockHost::install().with_capabilities(&["project.read", "editor.read"]);
+        h.set_project_root(Some("/work"));
+        h.set_setting("useGlobalPassword", "true");
+        h.open_editor("/work/test.oivault", "binary", "", &[]);
+        for selected in [false, true] {
+            if selected {
+                h.select_paths(&["/work/test.oivault"]);
+            }
+            let mut plugin = Main::default();
+            plugin
+                .run_command("restore", &h.invocation(), None)
+                .unwrap();
+            let job = plugin.pending.as_mut().unwrap();
+            job.saved.password = Some(Zeroizing::new("test-phrase".to_owned()));
+            let msg = format!("{}\n\n", job.token);
+            plugin
+                .handle(DECRYPT, ViewEvent::Message(msg), &h.invocation())
+                .unwrap();
+            assert!(
+                h.view_messages()
+                    .last()
+                    .unwrap()
+                    .1
+                    .contains("请输入加密时使用的密码")
+            );
+            assert!(plugin.pending.is_some());
+            assert!(h.process_runs().is_empty());
+        }
+    }
+
     #[test]
     fn only_restored_files_open_in_the_editor() {
         let h = MockHost::install().with_capabilities(&["project.read", "editor.read"]);

@@ -6,7 +6,7 @@ Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to li
 
 ## Global password and shortcuts
 
-With a trusted project open, search Settings for Document Vault → Global Password. Use Manage Global Password to set, replace or clear it. With the default enabled, confirm the target or choose a different password. Keep previous passwords for existing archives. Anyone with access to this OS account can use the plugin to decrypt files.
+With a trusted project open, search Settings for Document Vault → Global Password. Use Manage Global Password to set, replace or clear it. When encrypting, confirm the target to use the saved password or choose a different password. Each decryption requires manual entry of the original password. Keep previous passwords for existing archives.
 
 Set an optional global hint of up to 40 characters. Leave both password fields blank to edit just the hint. When encrypting with the global password, edit or clear the suggested hint for each file. The hint is public in the archive and cannot contain the full password. Decryption shows only the hint saved in that archive.
 

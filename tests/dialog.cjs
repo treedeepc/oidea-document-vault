@@ -82,12 +82,24 @@ async function test(){
   }else if(settings){
    await fill();await click('go')
    assert.equal(await page.evaluate(()=>sent[1]),'test\nset\n123456\nschool')
+  }else if(restore){
+   assert.ok(await page.locator('#pwd').isVisible())
+   assert.ok(await page.locator('#mode').isHidden())
+   assert.equal(await page.inputValue('#pwd'),'')
+   assert.equal(await page.locator('#hintText').textContent(),'密码提示：earlier')
+   await click('go')
+   assert.deepEqual(await page.evaluate(()=>sent),['ready'])
+   await fill();await click('go')
+   assert.equal(await page.evaluate(()=>sent[1]),'test\n123456\n')
+   await page.evaluate(()=>receive(JSON.stringify({error:'密码错误'})))
+   assert.equal(await page.inputValue('#pwd'),'')
+   assert.ok(await page.locator('#mode').isHidden())
   }else{
    assert.ok(await page.locator('#pwd').isHidden())
    await click('go')
-   assert.equal(await page.evaluate(()=>sent[1]),'test\n\n'+(restore?'':'school'))
-   await page.evaluate(manual=>receive(JSON.stringify({error:'error',manual})),restore)
-   if(!restore)await click('mode')
+   assert.equal(await page.evaluate(()=>sent[1]),'test\n\nschool')
+   await page.evaluate(()=>receive(JSON.stringify({error:'error'})))
+   await click('mode')
    await fill();await click('go')
    assert.equal(await page.evaluate(()=>sent[2]),'test\n123456\n')
   }
