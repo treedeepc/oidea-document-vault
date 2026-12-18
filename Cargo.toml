@@ -7,7 +7,7 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 [dependencies]
-openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "v0.1.60" }
+openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "v0.1.61" }
 base64 = "0.22"
 aes-gcm = {version="0.10.3",default-features=false, features=["aes","zeroize"]}
 aes = {version="0.8",features=["zeroize"]}

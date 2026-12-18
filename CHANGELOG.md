@@ -2,6 +2,8 @@
 
 ## 0.1.2 · 2026-12-18
 
+- Choose New Project → 文档库 to create a home page and folders for notes, journals and attachments. Requires plugin API 1.24 (OpenIDEA 0.1.61). Use version 0.1.1 on OpenIDEA 0.1.60.
+
 - Tools now has one Document Vault… entry that opens a picker for the five vault actions.
 - Right-click a folder in the project tree and choose Document Vault → Document Vault: Initialize Vault. This initializes the project root and skips existing files.
 

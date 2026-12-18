@@ -1,7 +1,7 @@
 # Third-party notices
 
 Document Vault uses the OpenIDEA Rust plugin SDK from
-[OpenIDEA v0.1.60](https://github.com/l0ng-ai/openidea/tree/v0.1.60/sdk/rust/openidea-plugin).
+[OpenIDEA v0.1.61](https://github.com/l0ng-ai/openidea/tree/v0.1.61/sdk/rust/openidea-plugin).
 
 OpenIDEA
 Copyright 2026 OpenIDEA contributors

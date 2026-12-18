@@ -8,7 +8,9 @@
 
 ## Install
 
-Download the signed [Document Vault 0.1.2 package](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.2/treedeep.vault-0.1.2.oiplugin). Install it from disk in OpenIDEA's plugin settings and check the publisher ID `treedeep`. Requires plugin API 1.23 (OpenIDEA 0.1.60).
+Download the signed [Document Vault 0.1.2 package](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.2/treedeep.vault-0.1.2.oiplugin). Install it from disk in OpenIDEA's plugin settings and check the publisher ID `treedeep`. Requires plugin API 1.24 (OpenIDEA 0.1.61).
+
+Choose **New Project → 文档库** to start a vault. On OpenIDEA 0.1.60, use [Document Vault 0.1.1](https://github.com/treedeepc/oidea-document-vault/releases/tag/v0.1.1).
 
 Open an empty or existing project and choose **Tools → Document Vault… → Initialize Vault**. You can also right-click the project root and choose **Document Vault → Document Vault: Initialize Vault**. Existing files are skipped.
 
@@ -41,7 +43,7 @@ Records list parents first. Each contains a little-endian 32-bit path length and
 
 ## Build and test
 
-Install Rust with the `wasm32-wasip2` target and Python 3.11 or later. Run `cargo test --release --lib`. With the OpenIDEA 0.1.60 CLI (API 1.23) on PATH, run `python package.py` to build a local package. Publishers can sign it with `python package.py --key <path-to-publisher-key>`. Keep the key outside this repository. On Windows, run `python tests/archive.py` for legacy recovery. With Debian WSL installed, run `cargo test --release --test cross -- --ignored` to test both directions.
+Install Rust with the `wasm32-wasip2` target and Python 3.11 or later. Run `cargo test --release --lib`. With the OpenIDEA 0.1.61 CLI (API 1.24) on PATH, run `python package.py` to build a local package. Publishers can sign it with `python package.py --key <path-to-publisher-key>`. Keep the key outside this repository. On Windows, run `python tests/archive.py` for legacy recovery. With Debian WSL installed, run `cargo test --release --test cross -- --ignored` to test both directions.
 
 ## Permissions
 

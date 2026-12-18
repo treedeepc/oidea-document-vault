@@ -8,7 +8,7 @@ description-file = "docs/plugin-overview.md"
 change-notes-file = "CHANGELOG.md"
 categories = ["tools"]
 icon = "icon.svg"
-engines.openidea = "^1.23"
+engines.openidea = "^1.24"
 wasm = "dist/plugin.wasm"
 
 [capabilities]
@@ -110,3 +110,6 @@ title = "Document Vault · Decrypt"
 web = "web/password.html"
 width = 500
 height = 314
+
+[[contributes.projectGenerators]]
+path = "generators/vault.toml"
