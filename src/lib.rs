@@ -220,9 +220,13 @@ mod tests {
         assert!(run("new-note", &h.invocation()).is_err());
     }
     #[test]
-    fn no_target() {
+    fn cancel_encryption_without_editor() {
         let h = setup();
-        assert!(Main::default().prompt("protect", &h.invocation()).is_err());
+        h.answer_next_prompt(Some(&["folder"]));
+        h.answer_next_prompt(None);
+        let mut plugin = Main::default();
+        plugin.prompt("protect", &h.invocation()).unwrap();
+        assert!(plugin.pending.is_none());
         assert!(h.process_runs().is_empty());
     }
     #[test]

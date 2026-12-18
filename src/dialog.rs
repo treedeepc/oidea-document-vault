@@ -15,26 +15,65 @@ pub(super) struct Pending {
     hint: String,
 }
 
+fn encryption_target(ctx: &Invocation) -> Result<Option<String>, Error> {
+    let root = ctx
+        .project()
+        .ok_or("请先打开项目")?
+        .root()?
+        .replace('\\', "/");
+    let current = ctx
+        .editor()
+        .map(|e| e.path().replace('\\', "/"))
+        .filter(|path| {
+            !path.ends_with(".oivault")
+                && path.starts_with(&format!("{}/", root.trim_end_matches('/')))
+        });
+    let mut items = vec![
+        PickItem::new("folder", "选择目录…"),
+        PickItem::new("file", "选择文件…"),
+    ];
+    if let Some(path) = &current {
+        items.push(PickItem::new("current", "当前文件").description(path));
+    }
+    let path = match host::pick("选择加密目标", &items)?.as_deref() {
+        Some("folder") => host::pick_directory("选择要加密的目录", Some(&root))?,
+        Some("file") => host::pick_file(
+            "选择要加密的文件",
+            &openidea_plugin::FileDialog {
+                save: false,
+                name: None,
+                filters: vec![],
+            },
+        )?,
+        Some("current") => current,
+        None => None,
+        _ => return Err(Error::Invalid("无效的选择".into())),
+    };
+    Ok(path.map(|p| p.replace('\\', "/").trim_end_matches('/').to_owned()))
+}
+
 impl Main {
     pub(super) fn prompt(&mut self, id: &str, ctx: &Invocation) -> Result<(), Error> {
         let path = if id == "manage-password" {
             String::new()
         } else if !ctx.selected_paths().is_empty() {
             selected(ctx)?
+        } else if id == "protect" {
+            let Some(path) = encryption_target(ctx)? else {
+                return Ok(());
+            };
+            path
         } else {
             let current = ctx.editor().map(|e| e.path().replace('\\', "/"));
-            if let Some(path) =
-                current.filter(|path| path.ends_with(".oivault") == (id == "restore"))
-            {
+            if let Some(path) = current.filter(|path| path.ends_with(".oivault")) {
                 path
             } else {
                 let p = ctx.project().ok_or("请先打开项目")?;
-                let restoring = id == "restore";
-                let files = p.find_files(if restoring { "**/*.oivault" } else { "**/*" }, 5000)?;
+                let files = p.find_files("**/*.oivault", 5000)?;
                 let choices: Vec<_> = files
                     .iter()
                     .enumerate()
-                    .filter(|(_, f)| f.ends_with(".oivault") == restoring)
+                    .filter(|(_, f)| f.ends_with(".oivault"))
                     .map(|(i, f)| PickItem::new(&i.to_string(), f))
                     .collect();
                 if choices.is_empty() {
@@ -42,15 +81,7 @@ impl Main {
                         "请在项目树中右键选择对应的文件或目录".into(),
                     ));
                 }
-                let Some(index) = host::pick(
-                    if restoring {
-                        "选择要解密的文件"
-                    } else {
-                        "选择要加密的文件"
-                    },
-                    &choices,
-                )?
-                else {
+                let Some(index) = host::pick("选择要解密的文件", &choices)? else {
                     return Ok(());
                 };
                 files
@@ -74,6 +105,7 @@ impl Main {
         if id != "manage-password"
             && ((id == "restore") != path.ends_with(".oivault")
                 || path.ends_with("/.oivault")
+                || path.split('/').any(|part| matches!(part, "." | ".."))
                 || root.starts_with("//")
                 || !path.starts_with(&format!("{}/", root.trim_end_matches('/'))))
         {
@@ -419,6 +451,39 @@ mod tests {
     use super::*;
     use openidea_plugin::mock::MockHost;
     #[test]
+    fn encryption_uses_tree_selection_or_explicit_picker_never_stale_editor() {
+        let h = MockHost::install().with_capabilities(&["project.read", "editor.read"]);
+        h.set_project_root(Some("/work"));
+        h.open_editor("/work/old.md", "markdown", "old", &[]);
+        let run = || {
+            let mut plugin = Main::default();
+            plugin.run_command("protect", &h.invocation(), None)?;
+            Ok::<_, Error>(plugin.pending.map(|job| job.path))
+        };
+        h.select_paths(&["/work/docs"]);
+        assert_eq!(run().unwrap().as_deref(), Some("/work/docs"));
+        h.select_paths(&["/work/docs", "/work/other"]);
+        assert!(run().is_err());
+        h.select_paths(&[]);
+        h.answer_next_prompt(None);
+        assert_eq!(run().unwrap(), None);
+        h.answer_next_prompt(Some(&["folder"]));
+        h.answer_next_prompt(None);
+        assert_eq!(run().unwrap(), None);
+        h.answer_next_prompt(Some(&["folder"]));
+        h.answer_next_prompt(Some(&["/work/笔记/"]));
+        assert_eq!(run().unwrap().as_deref(), Some("/work/笔记"));
+        h.answer_next_prompt(Some(&["file"]));
+        h.answer_next_prompt(Some(&["/work/new.md"]));
+        assert_eq!(run().unwrap().as_deref(), Some("/work/new.md"));
+        for path in ["/work", "/outside", "/work/../outside"] {
+            h.answer_next_prompt(Some(&["folder"]));
+            h.answer_next_prompt(Some(&[path]));
+            assert!(run().is_err());
+        }
+    }
+
+    #[test]
     fn global_password_is_private_optional_and_checked_for_hints() {
         let h = MockHost::install().with_capabilities(&[
             "project.read",
@@ -438,6 +503,7 @@ mod tests {
         });
         let mut plugin = Main::default();
         let message = |m: &str| ViewEvent::Message(m.into());
+        h.answer_next_prompt(Some(&["current"]));
         plugin
             .run_command("protect", &h.invocation(), None)
             .unwrap();
@@ -461,6 +527,7 @@ mod tests {
         assert!(h.view_messages().last().unwrap().1.contains("完整密码"));
         h.set_setting("useGlobalPassword", "false");
         let mut other = Main::default();
+        h.answer_next_prompt(Some(&["current"]));
         other.prompt("protect", &h.invocation()).unwrap();
         other
             .handle(ENCRYPT, message("ready"), &h.invocation())

@@ -12,7 +12,7 @@ Set an optional global hint of up to 40 characters. Leave both password fields b
 
 Windows uses current-user DPAPI, macOS uses Keychain, and Linux uses /usr/bin/secret-tool with an unlocked Secret Service. Without that tool, libkeyutils can retain the password in the user keyring until reboot. WSL and remote hosts have separate credentials. Manual entry remains available without a credential store.
 
-Press Ctrl+Alt+Shift+X to encrypt or Ctrl+Alt+Shift+D to decrypt (⌘⌥⇧X or ⌘⌥⇧D on macOS). Commands use a supplied selection, then a compatible active editor, then a file picker. For folders, use the project tree context menu.
+Press Ctrl+Alt+Shift+X to encrypt or Ctrl+Alt+Shift+D to decrypt (⌘⌥⇧X or ⌘⌥⇧D on macOS). Encryption uses the supplied project tree selection. If the shortcut supplies no path, choose a folder, a file, or the current file when available. Cancel to stop.
 
 ## Start a notebook
 

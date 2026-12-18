@@ -1,5 +1,9 @@
 # Release Notes
 
+## 0.1.7 · 2026-12-18
+
+- The encryption shortcut now lets you choose a folder or file when the IDE supplies no selection. It no longer defaults to the last open file.
+
 ## 0.1.6 · 2026-12-18
 
 - Use the global password only for encryption. Each decryption requires manual entry of the original password and still shows the archive’s hint.

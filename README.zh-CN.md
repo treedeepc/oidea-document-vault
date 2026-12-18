@@ -4,7 +4,7 @@
 
 **用 Markdown 整理项目笔记、日记和附件，用密码保护单个文件或整个目录。**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.6
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.7
 
 ## 全局密码与快捷键
 
@@ -14,7 +14,7 @@
 
 Windows 使用当前账户的 DPAPI，macOS 使用钥匙串，Linux 使用 /usr/bin/secret-tool 和已解锁的 Secret Service。未安装该工具时，可借助 libkeyutils 将密码暂存在当前账户的内核密钥环中，重启后需重新设置。WSL 和远程主机各自独立。系统凭据不可用时可以手动输入密码。
 
-快捷键为 Ctrl+Alt+Shift+X（加密）和 Ctrl+Alt+Shift+D（解密），macOS 对应 ⌘⌥⇧X 和 ⌘⌥⇧D。优先使用命令携带的选中路径，其次使用当前编辑器，没有合适目标时选择文件。目录请用项目树右键菜单。
+快捷键为 Ctrl+Alt+Shift+X（加密）和 Ctrl+Alt+Shift+D（解密），macOS 对应 ⌘⌥⇧X 和 ⌘⌥⇧D。加密时优先使用项目树传入的选中路径。若快捷键未传入路径，请选择“选择目录…”、“选择文件…”或可用的“当前文件”。取消选择会停止加密。
 
 ## 安装与使用
 
