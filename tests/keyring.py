@@ -21,7 +21,7 @@ def request(op, data=b"", status=0):
 
 assert request(b"get", status=3) == b"session:"
 try:
-    for value in ["临时密码测试", "x" * 1024]:
+    for value in ["临时密码测试", "x" * 1024 + "\n" + "🌱" * 40]:
         encoded = base64.b64encode(value.encode())
         request(b"set", encoded)
         assert request(b"get") == b"session:" + encoded

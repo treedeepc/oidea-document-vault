@@ -1,5 +1,9 @@
 # Release Notes
 
+## 0.1.5 · 2026-12-18
+
+- Set an optional global hint of up to 40 characters. Leave both password fields blank to edit just the hint. When encrypting with the global password, edit or clear the suggested hint for each file. The hint is public in the archive and cannot contain the full password. Decryption shows only the hint saved in that archive.
+
 ## 0.1.4 · 2026-12-18
 
 - Manage a global password in plugin settings. Override it per operation and keep old passwords for existing archives.

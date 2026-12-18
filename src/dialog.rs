@@ -178,7 +178,7 @@ impl Views for Main {
             }
             return host::post_view_message(
                 view,
-                &serde_json::json!({"session":job.saved.session,"settings":settings,"saved":job.saved.password.is_some(),"path":job.path,"restore":job.restore,"token":job.token,"hint":job.hint})
+                &serde_json::json!({"session":job.saved.session,"settings":settings,"saved":job.saved.password.is_some(),"path":job.path,"restore":job.restore,"token":job.token,"hint":job.hint,"defaultHint":if job.restore {""} else {&job.saved.hint}})
                     .to_string(),
             );
         }
@@ -192,12 +192,28 @@ impl Views for Main {
             return host::post_view_message(view, "expired");
         };
         if view == SETTINGS {
-            let new_password = match password {
-                "set" => Some(hint),
-                "clear" if job.saved.password.is_some() && hint.is_empty() => None,
+            let (new_password, default_hint) = match password {
+                "set" => {
+                    let (pwd, hint) = hint.split_once('\n').unwrap_or((hint, ""));
+                    (Some(pwd), hint)
+                }
+                "hint" if job.saved.password.is_some() => {
+                    (job.saved.password.as_ref().map(|p| p.as_str()), hint)
+                }
+                "clear" if job.saved.password.is_some() && hint.is_empty() => (None, ""),
                 _ => return host::post_view_message(view, "expired"),
             };
-            if let Err(e) = credential::update(&job.root, new_password) {
+            let saving = new_password.is_some();
+            let result = if let Some(current) = &job.saved.password {
+                crypto::checked_hint(current, default_hint)
+                    .map_err(|e| Error::Invalid(e.into()))
+                    .map(|_| ())
+            } else {
+                Ok(())
+            };
+            if let Err(e) =
+                result.and_then(|_| credential::update(&job.root, new_password, default_hint))
+            {
                 return host::post_view_message(
                     view,
                     &serde_json::json!({"error":e.to_string()}).to_string(),
@@ -207,7 +223,7 @@ impl Views for Main {
             host::notify(
                 NotificationLevel::Info,
                 "文档库",
-                if new_password.is_some() {
+                if saving {
                     "已保存全局密码"
                 } else {
                     "已清除全局密码"
@@ -448,6 +464,63 @@ mod tests {
             .unwrap();
         assert!(other.pending.unwrap().saved.password.is_none());
         assert_eq!(h.process_runs().len(), 1);
+    }
+
+    #[test]
+    fn updating_only_the_hint_keeps_the_password_and_rejects_disclosure() {
+        let h = MockHost::install().with_capabilities(&["project.read", "process:python3"]);
+        h.set_project_root(Some("/work"));
+        h.on_process("python3", |_, input| {
+            let stdout = match input.unwrap() {
+                "get\n\n" => format!("session:{}", STANDARD.encode("my-pass\nschool")),
+                value => {
+                    assert_eq!(
+                        value,
+                        format!("set\n{}\n", STANDARD.encode("my-pass\nnew hint"))
+                    );
+                    String::new()
+                }
+            };
+            Ok(openidea_plugin::ProcessOutput {
+                status: Some(0),
+                stdout,
+                stderr: String::new(),
+            })
+        });
+        let mut plugin = Main::default();
+        plugin.prompt("manage-password", &h.invocation()).unwrap();
+        let message = |m: &str| ViewEvent::Message(m.into());
+        plugin
+            .handle(SETTINGS, message("ready"), &h.invocation())
+            .unwrap();
+        let payload = &h.view_messages()[0].1;
+        assert!(!payload.contains("my-pass"));
+        let json: serde_json::Value = serde_json::from_str(payload).unwrap();
+        assert_eq!(json["defaultHint"], "school");
+        let token = json["token"].as_str().unwrap();
+        for invalid in [
+            "hint\nmy-PASS",
+            "set\nnew-password\nnew-password",
+            "hint\n12345678901234567890123456789012345678901",
+        ] {
+            plugin
+                .handle(
+                    SETTINGS,
+                    message(&format!("{token}\n{invalid}")),
+                    &h.invocation(),
+                )
+                .unwrap();
+            assert_eq!(h.process_runs().len(), 1);
+        }
+        plugin
+            .handle(
+                SETTINGS,
+                message(&format!("{token}\nhint\nnew hint")),
+                &h.invocation(),
+            )
+            .unwrap();
+        assert_eq!(h.process_runs().len(), 2);
+        assert!(plugin.pending.is_none());
     }
 
     #[test]

@@ -53,7 +53,7 @@ def user_keyring(op, data):
         return 0
     if op == 'clear':
         return int(lib.keyctl_unlink(key, ring) != 0)
-    buf = c.create_string_buffer(1368)
+    buf = c.create_string_buffer(1580)  # base64(1024 password + newline + 160 hint bytes)
     count = lib.keyctl_read(key, buf, c.c_size_t(len(buf)))
     if not 0 < count <= len(buf):
         return 1

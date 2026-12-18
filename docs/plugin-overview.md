@@ -8,6 +8,8 @@ Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to li
 
 With a trusted project open, search Settings for Document Vault → Global Password. Use Manage Global Password to set, replace or clear it. With the default enabled, confirm the target or choose a different password. Keep previous passwords for existing archives. Anyone with access to this OS account can use the plugin to decrypt files.
 
+Set an optional global hint of up to 40 characters. Leave both password fields blank to edit just the hint. When encrypting with the global password, edit or clear the suggested hint for each file. The hint is public in the archive and cannot contain the full password. Decryption shows only the hint saved in that archive.
+
 Windows uses current-user DPAPI, macOS uses Keychain, and Linux uses /usr/bin/secret-tool with an unlocked Secret Service. Without that tool, libkeyutils can retain the password in the user keyring until reboot. WSL and remote hosts have separate credentials. Manual entry remains available without a credential store.
 
 Press Ctrl+Alt+Shift+X to encrypt or Ctrl+Alt+Shift+D to decrypt (⌘⌥⇧X or ⌘⌥⇧D on macOS). Commands use a supplied selection, then a compatible active editor, then a file picker. For folders, use the project tree context menu.
