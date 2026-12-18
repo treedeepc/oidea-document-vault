@@ -248,12 +248,26 @@ mod tests {
             run("init", &h.invocation()).unwrap();
         }
         assert_eq!(project.read_file("C:/project/首页.md").unwrap(), "私人首页");
+        assert_eq!(
+            project.read_file("C:/project/.treedeep-vault").unwrap(),
+            "treedeep.vault\n"
+        );
         for &(name, body) in &FILES[1..] {
             assert_eq!(
                 project.read_file(&format!("C:/project/{name}")).unwrap(),
                 body
             )
         }
+    }
+    #[test]
+    fn initialize_keeps_existing_vault_marker() {
+        let h = setup();
+        let project = h.invocation().project().unwrap();
+        let marker = "C:/project/.treedeep-vault";
+        project.write_file(marker, "existing").unwrap();
+        h.answer_next_prompt(Some(&["yes"]));
+        run("init", &h.invocation()).unwrap();
+        assert_eq!(project.read_file(marker).unwrap(), "existing");
     }
     #[test]
     fn find() {

@@ -7,14 +7,14 @@ Document Vault uses ordinary Markdown files in OpenIDEA. Use the home page to li
 ## Start a notebook
 
 - **New project** — Choose **New Project → 文档库** in OpenIDEA 0.1.61.
-- **Empty or existing project** — Choose **Tools → Document Vault… → Initialize Vault**. The plugin adds a home page and examples for notes, journal entries, and attachments. It skips files that already exist.
+- **Empty or existing project** — Choose **Tools → Document Vault → Initialize Vault**. The plugin adds a home page and examples for notes, journal entries, and attachments. It skips files that already exist.
 - **Daily use** — Right-click a folder and choose **Document Vault → New Note**. Use **Find Note** to search by filename or path. **Open Home** returns to `首页.md`.
 
 ## Protect a file or folder
 
 Save and close the files first. Right-click a file or subfolder in the project tree and choose **Document Vault: Encrypt**. Enter and confirm a password of at least six characters. A hint is optional. **Anyone with the file can read the hint.** Keep private details out of it.
 
-Encrypting `docs/drafts` replaces that folder with `docs/drafts.oivault`. Open the encrypted file to display the password dialog, or right-click it and choose **Document Vault: Decrypt**. Cancel to leave it encrypted. If a hint exists, it appears below the password field. After successful decryption, the folder replaces the encrypted file. An existing destination blocks the operation.
+Encrypting `docs/drafts` replaces that folder with `docs/drafts.oivault`. Open the encrypted file to display the password dialog, or right-click it and choose **Document Vault: Decrypt**. Cancel to leave it encrypted. If a hint exists, it appears below the password field. After successful decryption, the folder replaces the encrypted file. Decrypted files open automatically in the editor. Restoring a folder leaves its files closed. An existing destination blocks the operation.
 
 ## Before you start
 

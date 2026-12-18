@@ -127,15 +127,12 @@ impl Views for Main {
             return host::post_view_message(view, "expired");
         };
         match job.execute(&p, password, hint) {
-            Ok(()) => {
-                let message = if job.restore {
-                    format!("已解密：{}", job.path.trim_end_matches(".oivault"))
-                } else {
-                    format!("已加密：{}.oivault", job.path)
-                };
+            Ok(restored) => {
+                let path = std::mem::take(&mut job.path);
                 self.pending = None;
-                host::notify(NotificationLevel::Info, "文档库", &message);
-                host::post_view_message(view, "done")
+                let done = host::post_view_message(view, "done");
+                report_success(&path, restored);
+                done
             }
             Err(e) => host::post_view_message(
                 view,
@@ -144,8 +141,40 @@ impl Views for Main {
         }
     }
 }
+fn report_success(path: &str, restored: Option<crypto::RootKind>) {
+    let Some(kind) = restored else {
+        host::notify(
+            NotificationLevel::Info,
+            "文档库",
+            &format!("已加密：{path}.oivault"),
+        );
+        return;
+    };
+    let target = path.strip_suffix(".oivault").unwrap_or(path);
+    if kind == crypto::RootKind::File
+        && let Err(err) = host::open_editor(target, None)
+    {
+        host::notify(
+            NotificationLevel::Warning,
+            "文档库",
+            &format!("已解密，但无法自动打开 {target}：{err}"),
+        );
+        return;
+    }
+    host::notify(
+        NotificationLevel::Info,
+        "文档库",
+        &format!("已解密：{target}"),
+    );
+}
+
 impl Pending {
-    fn execute(&self, p: &Project, password: &str, hint: &str) -> Result<(), Error> {
+    fn execute(
+        &self,
+        p: &Project,
+        password: &str,
+        hint: &str,
+    ) -> Result<Option<crypto::RootKind>, Error> {
         if !self.restore {
             crypto::checked_hint(password, hint).map_err(|e| Error::Invalid(e.into()))?;
         }
@@ -167,7 +196,7 @@ impl Pending {
         }
         let before = STANDARD.encode(Sha256::digest(&data));
         task.report(0, None, Some("从密码派生密钥"));
-        crypto::transform(&mut data, password, self.restore, hint, |done, total| {
+        let restored = crypto::transform(&mut data, password, self.restore, hint, |done, total| {
             task.report(done, Some(total), Some("处理文档"))
         })
         .map_err(|e| Error::Invalid(e.into()))?;
@@ -177,7 +206,8 @@ impl Pending {
             if self.restore { "extract" } else { "save" },
             &mut data,
             Some(&before),
-        )
+        )?;
+        Ok(restored)
     }
 
     fn check_editors(&self) -> Result<(), Error> {
@@ -270,6 +300,31 @@ impl Pending {
 mod tests {
     use super::*;
     use openidea_plugin::mock::MockHost;
+    #[test]
+    fn only_restored_files_open_in_the_editor() {
+        let h = MockHost::install().with_capabilities(&["project.read", "editor.read"]);
+        h.set_project_root(Some("/work"));
+        h.open_editor("/work/current.md", "markdown", "current", &[]);
+        h.add_file("笔记.md", "restored");
+        h.select_paths(&["/work/other.oivault"]);
+        report_success("/work/笔记.md", None);
+        report_success("/work/folder.oivault", Some(crypto::RootKind::Directory));
+        assert_eq!(h.editor_text(), "current");
+        assert!(
+            h.notifications()
+                .iter()
+                .all(|n| matches!(n.level, NotificationLevel::Info))
+        );
+        report_success("/work/笔记.md.oivault", Some(crypto::RootKind::File));
+        assert_eq!(h.editor_text(), "restored");
+        report_success("/work/missing.oivault", Some(crypto::RootKind::File));
+        assert!(matches!(
+            h.notifications().last().unwrap().level,
+            NotificationLevel::Warning
+        ));
+        assert_eq!(h.editor_text(), "restored");
+    }
+
     #[test]
     fn archive_opens_once_and_cancellation_allows_retry() {
         let host = MockHost::install().with_capabilities(&[

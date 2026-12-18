@@ -1,5 +1,11 @@
 # Release Notes
 
+## 0.1.3 · 2026-12-18
+
+- New and initialized vaults include a `.treedeep-vault` project marker for marketplace suggestions.
+- Decrypted files open automatically in the editor. Restoring a folder leaves its files closed.
+- On hosts with Tools submenu support, expand Tools → Document Vault for all five commands. On stock 0.1.61, click Document Vault to open the command picker.
+
 ## 0.1.2 · 2026-12-18
 
 - Choose New Project → 文档库 to create a home page and folders for notes, journals and attachments. Requires plugin API 1.24 (OpenIDEA 0.1.61). Use version 0.1.1 on OpenIDEA 0.1.60.

@@ -1,7 +1,7 @@
 id = "treedeep.vault"
 name = "Document Vault"
 description = "Organize Markdown notes, journals, and attachments in OpenIDEA. Encrypt individual files or entire folders in any trusted project."
-version = "0.1.2"
+version = "0.1.3"
 authors = ["TreeDeep <shushen@treedeep.cn>"]
 homepage = "https://treedeep.cn"
 description-file = "docs/plugin-overview.md"
@@ -22,12 +22,16 @@ optional = ["process:powershell.exe", "process:python3"]
 
 [[contributes.commands]]
 id = "vault-tools"
-title = "Document Vault…"
+title = "Document Vault"
 category = "Document Vault"
 
 [[contributes.menus]]
 menu = "tools"
 command = "vault-tools"
+
+[[contributes.toolsSubmenus]]
+command = "vault-tools"
+commands = ["init", "home", "new-note", "find", "legacy"]
 
 [[contributes.commands]]
 id = "init"

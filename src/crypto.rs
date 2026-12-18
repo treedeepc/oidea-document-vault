@@ -76,6 +76,12 @@ fn cipher(password: &str, salt: &[u8]) -> Result<Aes256Gcm> {
     Ok(Aes256Gcm::new((&*key).into()))
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum RootKind {
+    File,
+    Directory,
+}
+
 // In-place layout: magic, salt, nonce prefix, plaintext length, ciphertext, ordered tags.
 // Each block authenticates the complete header. Its index is part of its nonce.
 pub fn transform(
@@ -84,7 +90,7 @@ pub fn transform(
     restore: bool,
     hint: &str,
     mut progress: impl FnMut(u32, u32),
-) -> Result<()> {
+) -> Result<Option<RootKind>> {
     if !restore {
         validate(data)?;
         let len = data.len();
@@ -145,11 +151,12 @@ pub fn transform(
         }
     }
     if restore {
-        validate(body)?;
+        let kind = validate(body)?;
         data.copy_within(offset..offset + len, 0);
         data.truncate(len);
+        return Ok(Some(kind));
     }
-    Ok(())
+    Ok(None)
 }
 const BAD: &str = "归档结构或文件名不兼容，请检查重名、特殊字符和大小";
 fn component(name: &str) -> bool {
@@ -176,8 +183,9 @@ fn component(name: &str) -> bool {
 }
 // Records are parent-first, UTF-8 slash paths. Reject links, traversal and
 // ambiguous names before creating any plaintext on disk.
-fn validate(mut buf: &[u8]) -> Result<()> {
+fn validate(mut buf: &[u8]) -> Result<RootKind> {
     let mut entries = HashMap::new();
+    let mut root = None;
     let mut total = 0usize;
     while !buf.is_empty() {
         if buf.len() < 8 || entries.len() >= 4096 {
@@ -203,6 +211,11 @@ fn validate(mut buf: &[u8]) -> Result<()> {
                 if !entries.is_empty() {
                     return Err(BAD);
                 }
+                root = Some(if dir {
+                    RootKind::Directory
+                } else {
+                    RootKind::File
+                });
             }
         }
         if entries.insert(name.to_lowercase(), (name, dir)).is_some() {
@@ -220,10 +233,7 @@ fn validate(mut buf: &[u8]) -> Result<()> {
             buf = &buf[size as usize..];
         }
     }
-    if entries.is_empty() {
-        return Err(BAD);
-    }
-    Ok(())
+    root.ok_or(BAD)
 }
 #[cfg(test)]
 mod tests {
@@ -279,7 +289,10 @@ mod tests {
         edited[40] ^= 1;
         assert!(hint_from_header(&edited).is_ok());
         assert!(transform(&mut edited, p, true, "", |_, _| {}).is_err());
-        transform(&mut data, p, true, "", |_, _| {}).unwrap();
+        assert_eq!(
+            transform(&mut data, p, true, "", |_, _| {}).unwrap(),
+            Some(RootKind::File)
+        );
         assert_eq!(data, plain);
         transform(&mut data, p, false, "   ", |_, _| {}).unwrap();
         assert!(data.starts_with(MAGIC));
@@ -298,7 +311,7 @@ mod tests {
         let mut a = plain.clone();
         let mut b = plain.clone();
         assert!(go(&mut plain.clone(), "12345", false).is_err());
-        go(&mut a, pass, false).unwrap();
+        assert_eq!(go(&mut a, pass, false).unwrap(), None);
         go(&mut b, pass, false).unwrap();
         assert_ne!(a, b);
         assert!(go(&mut a.clone(), "wrong-password", true).is_err());
@@ -309,7 +322,7 @@ mod tests {
         }
         b.pop();
         assert!(go(&mut b, pass, true).is_err());
-        go(&mut a, pass, true).unwrap();
+        assert_eq!(go(&mut a, pass, true).unwrap(), Some(RootKind::Directory));
         assert_eq!(a, plain)
     }
 }

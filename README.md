@@ -4,15 +4,19 @@
 
 **Organize Markdown notes, journal entries, and attachments alongside your project. Protect a file or an entire folder with a password.**
 
-[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.2
+[TreeDeep](https://treedeep.cn) · `treedeep.vault` · 0.1.3
 
 ## Install
 
-Download the signed [Document Vault 0.1.2 package](https://github.com/treedeepc/oidea-document-vault/releases/download/v0.1.2/treedeep.vault-0.1.2.oiplugin). Install it from disk in OpenIDEA's plugin settings and check the publisher ID `treedeep`. Requires plugin API 1.24 (OpenIDEA 0.1.61).
+Download the signed [Document Vault package](https://github.com/treedeepc/oidea-document-vault/releases). Install it from disk in OpenIDEA's plugin settings and check the publisher ID `treedeep`. Requires plugin API 1.24 (OpenIDEA 0.1.61).
 
 Choose **New Project → 文档库** to start a vault. On OpenIDEA 0.1.60, use [Document Vault 0.1.1](https://github.com/treedeepc/oidea-document-vault/releases/tag/v0.1.1).
 
-Open an empty or existing project and choose **Tools → Document Vault… → Initialize Vault**. You can also right-click the project root and choose **Document Vault → Document Vault: Initialize Vault**. Existing files are skipped.
+On hosts with Tools submenu support, expand Tools → Document Vault for all five commands. On stock 0.1.61, click Document Vault to open the command picker.
+
+Creating or initializing a vault adds a `.treedeep-vault` project marker at the root. It contains only the plugin ID so the marketplace can recognize the vault. Existing markers are preserved.
+
+Open an empty or existing project and choose **Tools → Document Vault → Initialize Vault**. You can also right-click the project root and choose **Document Vault → Document Vault: Initialize Vault**. Existing files are skipped.
 
 ## Write and find notes
 
@@ -22,9 +26,9 @@ Open Home takes you to `首页.md`. New Note creates a Markdown file in the sele
 
 In a trusted project, save and close the files and pause other writers. Right-click a file or subfolder in the project tree and choose **Document Vault: Encrypt**. You can do this without initializing a vault. Enter and confirm a password of at least six characters. An optional hint may contain up to 40 characters. Anyone with the archive can read the hint. It must not contain the entire password.
 
-Encryption replaces the selected item with a single `.oivault` file. Open the encrypted file to bring up the password dialog automatically. Cancel to keep it encrypted, or use the Decrypt button on the locked tab to try again. Successful decryption restores the original contents and removes the encrypted file. The restored name comes from removing the final `.oivault` suffix. An existing destination blocks the operation. The current window is checked for unsaved changes.
+Encryption replaces the selected item with a single `.oivault` file. Open the encrypted file to bring up the password dialog automatically. Cancel to keep it encrypted, or use the Decrypt button on the locked tab to try again. Successful decryption restores the original contents and removes the encrypted file. The restored name comes from removing the final `.oivault` suffix. Decrypted files open automatically in the editor. Restoring a folder leaves its files closed. An existing destination blocks the operation. The current window is checked for unsaved changes.
 
-For archives created by early Windows account builds, use **Tools → Document Vault… → Recover Legacy Windows Archive** on the original computer under the original Windows account. This command keeps the archive and writes to a new `.restored` directory.
+For archives created by early Windows account builds, use **Tools → Document Vault → Recover Legacy Windows Archive** on the original computer under the original Windows account. This command keeps the archive and writes to a new `.restored` directory.
 
 ## Limits and recovery
 

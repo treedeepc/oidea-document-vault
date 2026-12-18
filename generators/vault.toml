@@ -44,3 +44,7 @@ content = '''
 
 可在笔记中用相对路径引用图片，例如 `![示例](../附件/示例.png)`。
 '''
+
+[[files]]
+path = ".treedeep-vault"
+content = "treedeep.vault\n"
